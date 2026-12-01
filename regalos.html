@@ -140,7 +140,7 @@
   <div class="caja exito" id="paso-exito" hidden>
     <p class="firma">¡Gracias!</p>
     <p id="exito-texto">Tus regalos quedaron reservados.</p>
-    <a class="btn oscuro" id="avisar" href="#" target="_blank" rel="noopener">Avisar a Lucy por WhatsApp</a>
+    <a class="btn oscuro" id="avisar" href="#" target="_blank" rel="noopener">Enviar aviso a Lucy por WhatsApp</a>
     <button type="button" class="btn" id="cerrar" style="margin-top:10px;width:100%">Cerrar</button>
   </div>
 </dialog>
@@ -276,7 +276,13 @@
   });
   function cerrar() { if (dialogo.close) dialogo.close(); else dialogo.removeAttribute('open'); }
   $('cancelar').addEventListener('click', cerrar);
-  $('cerrar').addEventListener('click', cerrar);
+  // Lucy recibe el aviso por WhatsApp: si la persona cierra sin enviarlo, se abre el chat con el mensaje listo.
+  var avisoPendiente = false;
+  $('avisar').addEventListener('click', function () { avisoPendiente = false; $('cerrar').textContent = 'Cerrar'; });
+  $('cerrar').addEventListener('click', function () {
+    if (avisoPendiente) { avisoPendiente = false; window.open($('avisar').href, '_blank', 'noopener'); }
+    cerrar();
+  });
 
   function error(texto) { $('msg').textContent = texto; $('msg').className = 'msg error'; }
 
@@ -299,7 +305,8 @@
         var nombres = ids.map(function (id) { return '• ' + porId(id).nombre; }).join('\n');
         var texto = 'Hola Lucy y Jhon ❤️\nSoy ' + nombre + '.\nMi WhatsApp: ' + tel + '.\nReservé en su lista de regalos:\n' + nombres + '\n¡Muchas felicidades!';
         $('avisar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
-        $('exito-texto').textContent = ids.length === 1 ? 'Tu regalo quedó reservado y ya nadie más podrá elegirlo.' : 'Tus ' + ids.length + ' regalos quedaron reservados y ya nadie más podrá elegirlos.';
+        $('exito-texto').textContent = (ids.length === 1 ? 'Tu regalo quedó reservado y ya nadie más podrá elegirlo.' : 'Tus ' + ids.length + ' regalos quedaron reservados y ya nadie más podrá elegirlos.') + ' Último paso: toca el botón y envía el mensaje para que Lucy lo reciba.';
+        avisoPendiente = true; $('cerrar').textContent = 'Cerrar y avisar a Lucy';
         mostrarPaso('exito'); pintar();
       } else if (d && d.tomados && d.tomados.length) {
         var perdidos = d.tomados.map(function (id) { return porId(id) ? porId(id).nombre : id; });
