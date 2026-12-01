@@ -276,13 +276,7 @@
   });
   function cerrar() { if (dialogo.close) dialogo.close(); else dialogo.removeAttribute('open'); }
   $('cancelar').addEventListener('click', cerrar);
-  // Lucy recibe el aviso por WhatsApp: si la persona cierra sin enviarlo, se abre el chat con el mensaje listo.
-  var avisoPendiente = false;
-  $('avisar').addEventListener('click', function () { avisoPendiente = false; $('cerrar').textContent = 'Cerrar'; });
-  $('cerrar').addEventListener('click', function () {
-    if (avisoPendiente) { avisoPendiente = false; window.open($('avisar').href, '_blank', 'noopener'); }
-    cerrar();
-  });
+  $('cerrar').addEventListener('click', cerrar);
 
   function error(texto) { $('msg').textContent = texto; $('msg').className = 'msg error'; }
 
@@ -293,6 +287,13 @@
     if (!/^[+\d][\d\s\-()]{6,24}$/.test(tel)) { error('Escribe un WhatsApp válido, solo números.'); $('telefono').focus(); return; }
     var boton = $('enviar'); boton.disabled = true; boton.textContent = 'Reservando…';
     var ids = elegidos.slice();
+
+    // Se abre ya, mientras el toque aún cuenta como acción de la persona; así el navegador no bloquea WhatsApp.
+    // Cuando la reserva se confirma, esa ventana pasa al chat de Lucy con el mensaje escrito.
+    var ventana = null;
+    try { ventana = window.open('', '_blank'); } catch (x) { ventana = null; }
+    if (ventana) { try { ventana.document.title = 'Reservando…'; ventana.document.body.style.cssText = 'font:20px Georgia,serif;text-align:center;padding:40px;color:#4b4338;background:#fffcf5'; ventana.document.body.textContent = 'Reservando tus regalos…'; } catch (x) {} }
+    function cerrarVentana() { if (ventana) { try { ventana.close(); } catch (x) {} } }
 
     var envio = PREVIEW
       ? new Promise(function (ok) { setTimeout(function () { ok({ ok: true, reservados: ids }); }, 600); })
@@ -305,10 +306,15 @@
         var nombres = ids.map(function (id) { return '• ' + porId(id).nombre; }).join('\n');
         var texto = 'Hola Lucy y Jhon ❤️\nSoy ' + nombre + '.\nMi WhatsApp: ' + tel + '.\nReservé en su lista de regalos:\n' + nombres + '\n¡Muchas felicidades!';
         $('avisar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
-        $('exito-texto').textContent = (ids.length === 1 ? 'Tu regalo quedó reservado y ya nadie más podrá elegirlo.' : 'Tus ' + ids.length + ' regalos quedaron reservados y ya nadie más podrá elegirlos.') + ' Último paso: toca el botón y envía el mensaje para que Lucy lo reciba.';
-        avisoPendiente = true; $('cerrar').textContent = 'Cerrar y avisar a Lucy';
+        var abierto = false;
+        if (ventana) { try { ventana.location.href = $('avisar').href; abierto = true; } catch (x) { abierto = false; } }
+        var base = ids.length === 1 ? 'Tu regalo quedó reservado y ya nadie más podrá elegirlo.' : 'Tus ' + ids.length + ' regalos quedaron reservados y ya nadie más podrá elegirlos.';
+        $('exito-texto').textContent = base + (abierto ? ' Se abrió WhatsApp con el aviso para Lucy: solo toca Enviar.' : ' Último paso: toca el botón y envía el mensaje para que Lucy lo reciba.');
+        $('avisar').textContent = abierto ? 'Abrir WhatsApp otra vez' : 'Enviar aviso a Lucy por WhatsApp';
+        $('avisar').className = abierto ? 'btn' : 'btn oscuro';
         mostrarPaso('exito'); pintar();
       } else if (d && d.tomados && d.tomados.length) {
+        cerrarVentana();
         var perdidos = d.tomados.map(function (id) { return porId(id) ? porId(id).nombre : id; });
         reservados = reservados.concat(d.tomados);
         elegidos = elegidos.filter(function (id) { return d.tomados.indexOf(id) < 0; });
@@ -317,9 +323,11 @@
         $('resumen').innerHTML = elegidos.map(function (id) { return '<li>' + esc(porId(id).nombre) + '</li>'; }).join('');
         if (!elegidos.length) setTimeout(cerrar, 4000);
       } else {
+        cerrarVentana();
         error('No pudimos guardar la reserva. Revisa tu conexión e inténtalo otra vez.');
       }
     }).catch(function () {
+      cerrarVentana();
       error('No pudimos guardar la reserva. Revisa tu conexión e inténtalo otra vez.');
     }).then(function () { boton.disabled = false; boton.textContent = 'Confirmar reserva'; });
   });
