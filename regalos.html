@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista de regalos de Lucy y Jhon</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marfil:#fffcf5; --lino:#e4d8c1; --tinta:#4b4338; --suave:#6b6054; --oro:#b49a68; --oro-osc:#8b7036; --vino:#7a2e3a;
+    --serif:'Cormorant Garamond',Georgia,serif; --capitales:'Cinzel',Georgia,serif; --caligrafia:'Pinyon Script','Segoe Script',cursive;
+  }
+  * { box-sizing:border-box; margin:0; }
+  html { scroll-behavior:smooth; }
+  body { min-height:100vh; padding-bottom:110px; color:var(--tinta); font:500 18px/1.5 var(--serif);
+    background:radial-gradient(ellipse at 50% 0%,#fff 0%,#faf4e6 45%,#efe4cd 100%) fixed; }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; animation:none !important; } }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--oro-osc); outline-offset:3px; }
+  .volver { display:inline-block; margin:14px 0 0 16px; padding:10px 6px; font:600 12px var(--capitales); letter-spacing:2px; text-transform:uppercase; text-decoration:none; color:var(--oro-osc); }
+  header { text-align:center; padding:14px 20px 8px; }
+  .peq { font:600 11px var(--capitales); letter-spacing:4px; text-transform:uppercase; color:var(--oro-osc); }
+  h1 { font:400 clamp(52px,15vw,78px)/1.1 var(--caligrafia); color:#8b6d2c; margin:8px 0 4px; }
+  .adorno { width:150px; height:14px; margin:12px auto; background:linear-gradient(90deg,transparent,var(--oro)) left center/62px 1px no-repeat, linear-gradient(270deg,transparent,var(--oro)) right center/62px 1px no-repeat; position:relative; }
+  .adorno::after { content:'✧'; position:absolute; left:50%; top:50%; transform:translate(-50%,-52%); color:var(--oro); font-size:16px; }
+  .intro { max-width:560px; margin:0 auto; font-size:20px; }
+  main { max-width:1040px; margin:0 auto; padding:18px 16px 40px; }
+  .aviso { max-width:700px; margin:6px auto 22px; padding:12px 16px; border:1px solid var(--lino); border-left:3px solid var(--oro); background:#fffdf8; font-size:17px; color:var(--suave); }
+  .herramientas { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; margin-bottom:22px; }
+  .herramientas input[type=search] { flex:1 1 240px; max-width:360px; min-height:46px; padding:10px 14px; border:1px solid #bba983; border-radius:2px; background:#fffefb; font:500 18px var(--serif); color:var(--tinta); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chip { min-height:44px; padding:8px 14px; border:1px solid #c9b58b; border-radius:30px; background:transparent; color:var(--tinta); font:600 11px var(--capitales); letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .chip[aria-pressed=true] { background:#5a4d3d; color:#fffaf0; border-color:#5a4d3d; }
+  h2 { font:400 clamp(20px,5.4vw,26px)/1.35 var(--capitales); letter-spacing:2px; margin:34px 0 16px; display:flex; align-items:center; gap:12px; }
+  h2::after { content:''; height:1px; flex:1; background:linear-gradient(90deg,var(--oro),transparent); }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+  .tarjeta { position:relative; display:flex; flex-direction:column; padding:20px 18px 16px; background:var(--marfil); border:1px solid var(--lino); border-radius:6px;
+    box-shadow:0 8px 20px -14px rgba(70,50,10,.55); transition:border-color .2s, box-shadow .2s, transform .2s; }
+  .tarjeta::before { content:''; position:absolute; inset:6px; border:1px solid rgba(180,154,104,.55); border-radius:3px; pointer-events:none; }
+  .emoji { font-size:30px; line-height:1; margin-bottom:10px; }
+  .tienda { font:600 10px var(--capitales); letter-spacing:2px; text-transform:uppercase; color:var(--oro-osc); }
+  h3 { font:600 20px/1.25 var(--serif); margin:6px 0 6px; }
+  .desc { flex:1; font-size:17px; color:var(--suave); line-height:1.35; }
+  .precio { margin:12px 0 10px; font:600 21px var(--serif); color:#7a6330; }
+  .acciones { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .btn { min-height:44px; padding:10px 16px; border:1px solid #c9b58b; border-radius:2px; background:var(--marfil); color:var(--tinta); font:600 11px var(--capitales); letter-spacing:1.5px; text-transform:uppercase; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .btn.oscuro { background:#5a4d3d; color:#fffaf0; border-color:#5a4d3d; }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .elegir { flex:1; }
+  .tarjeta.elegido { border-color:var(--oro-osc); box-shadow:0 0 0 2px var(--oro), 0 10px 22px -12px rgba(70,50,10,.6); transform:translateY(-2px); }
+  .tarjeta.elegido .elegir { background:var(--oro-osc); border-color:var(--oro-osc); color:#fff; }
+  .tarjeta.reservado { background:#f0eadc; }
+  .tarjeta.reservado > :not(.cinta) { opacity:.5; }
+  .cinta { position:absolute; top:14px; right:-6px; z-index:2; padding:5px 12px; background:var(--vino); color:#fff; font:600 10px var(--capitales); letter-spacing:2px; text-transform:uppercase; box-shadow:0 3px 6px rgba(0,0,0,.25); }
+  .vacio { grid-column:1/-1; padding:30px; text-align:center; color:var(--suave); }
+  .panel { max-width:720px; margin:0 auto; padding:22px 22px; border:1px solid var(--lino); background:var(--marfil); text-align:center; }
+  .panel p + p { margin-top:8px; }
+  .estado-carga { text-align:center; min-height:26px; margin-bottom:10px; font-size:17px; color:var(--suave); }
+  /* Barra inferior con lo elegido */
+  .barra { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(47,38,26,.96); color:#fffaf0; transform:translateY(110%); transition:transform .3s; }
+  .barra.visible { transform:none; }
+  .barra { flex-wrap:nowrap; gap:8px; padding-left:10px; padding-right:10px; }
+  .barra b { flex:1; min-width:0; font:600 11px/1.3 var(--capitales); letter-spacing:1px; text-transform:uppercase; }
+  .barra .btn { padding:10px 12px; letter-spacing:1px; }
+  .barra .btn { background:var(--oro); border-color:var(--oro); color:#2b2114; }
+  .barra .btn.sec { background:transparent; color:#fffaf0; border-color:rgba(255,250,240,.55); }
+  /* Ventana de datos */
+  dialog { width:min(92vw,460px); margin:auto; padding:0; border:1px solid var(--oro); border-radius:4px; background:var(--marfil); color:var(--tinta); box-shadow:0 30px 60px -20px rgba(0,0,0,.6); }
+  dialog::backdrop { background:rgba(40,30,15,.6); }
+  .caja { padding:26px 22px 22px; }
+  dialog h2 { margin:0 0 6px; font-size:20px; }
+  dialog h2::after { display:none; }
+  .lista-elegida { margin:10px 0 14px; padding-left:20px; font-size:17px; }
+  label { display:block; margin:12px 0 4px; font:600 12px var(--capitales); letter-spacing:1.5px; text-transform:uppercase; }
+  input[type=text], input[type=tel] { width:100%; min-height:48px; padding:10px 12px; border:1px solid #bba983; border-radius:2px; background:#fffefb; font:500 19px var(--serif); color:var(--tinta); }
+  .fila-btn { display:flex; gap:10px; margin-top:18px; }
+  .fila-btn .btn { flex:1; }
+  .msg { min-height:22px; margin-top:12px; font-size:17px; }
+  .msg.error { color:#9a2230; }
+  .exito { text-align:center; }
+  .exito .firma { font:400 44px/1.2 var(--caligrafia); color:#8b6d2c; margin-bottom:6px; }
+  .exito .btn { margin-top:14px; width:100%; }
+  .vista-previa { margin:0 auto 14px; max-width:700px; padding:8px 12px; background:#fff4cf; border:1px dashed #b49a68; text-align:center; font-size:16px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<a class="volver" href="./">← Volver a la invitación</a>
+<header>
+  <p class="peq">Lucy &amp; Jhon</p>
+  <h1>Lista de regalos</h1>
+  <div class="adorno" aria-hidden="true"></div>
+  <p class="intro">Tu compañía es el mejor regalo. Si deseas acompañarnos con un detalle para nuestro nuevo hogar, elige el que más te guste y resérvalo para que nadie más lo repita.</p>
+</header>
+
+<main>
+  <div class="vista-previa" id="vista-previa" hidden>Vista previa: las reservas no se guardan.</div>
+  <p class="aviso">Los precios son referenciales y pueden variar. Los enlaces abren la búsqueda de la tienda: confirma modelo, medidas, precio y envío a Cajamarca antes de comprar.</p>
+
+  <div class="herramientas">
+    <input type="search" id="buscar" placeholder="Buscar: sábanas, cafetera, lámpara…" aria-label="Buscar un regalo" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+  </div>
+  <p class="estado-carga" id="estado-carga" role="status">Revisando qué regalos siguen disponibles…</p>
+
+  <div id="lista"></div>
+
+  <h2>💌 Lluvia de sobres</h2>
+  <section class="panel">
+    <p>Si prefieres contribuir a nuestros proyectos y a la construcción de nuestro hogar, puedes entregarnos un sobre el día de la celebración. No hay monto mínimo y lo recibiremos con muchísimo cariño.</p>
+    <p>Para un aporte digital, consulta con Lucy por WhatsApp.</p>
+  </section>
+</main>
+
+<div class="barra" id="barra" role="region" aria-label="Regalos elegidos">
+  <b id="barra-texto">0 regalos elegidos</b>
+  <button type="button" class="btn sec" id="vaciar">Quitar</button>
+  <button type="button" class="btn" id="reservar">Reservar</button>
+</div>
+
+<dialog id="dialogo" aria-labelledby="dialogo-titulo">
+  <div class="caja" id="paso-datos">
+    <h2 id="dialogo-titulo">Reservar mis regalos</h2>
+    <ul class="lista-elegida" id="resumen"></ul>
+    <form id="formulario" novalidate>
+      <label for="nombre">Tu nombre y apellido</label>
+      <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="80" required>
+      <label for="telefono">Tu WhatsApp</label>
+      <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="Ej. 987654321" maxlength="25" required>
+      <p class="msg" id="msg" role="alert"></p>
+      <div class="fila-btn">
+        <button type="button" class="btn" id="cancelar">Cancelar</button>
+        <button type="submit" class="btn oscuro" id="enviar">Confirmar reserva</button>
+      </div>
+    </form>
+  </div>
+  <div class="caja exito" id="paso-exito" hidden>
+    <p class="firma">¡Gracias!</p>
+    <p id="exito-texto">Tus regalos quedaron reservados.</p>
+    <a class="btn oscuro" id="avisar" href="#" target="_blank" rel="noopener">Avisar a Lucy por WhatsApp</a>
+    <button type="button" class="btn" id="cerrar" style="margin-top:10px;width:100%">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var URL_REGISTRO = 'https://script.google.com/macros/s/AKfycbx-k395W00u1Oq3PRxzFF3yRMtbg2SXDXjzqtCAu5odw7nIg_MI4mBPcBsNy1HKYNjL/exec';
+  var WHATSAPP = '51929434733';
+  // En la vista previa local no se envía nada de verdad.
+  var PREVIEW = location.protocol !== 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+  function buscarEn(tienda, texto) {
+    var q = encodeURIComponent(texto);
+    return tienda === 'o' ? 'https://www.oechsle.pe/' + q + '?_q=' + q + '&map=ft' : 'https://www.falabella.com.pe/falabella-pe/search?Ntt=' + q;
+  }
+  // id, categoría, emoji, tienda, nombre, descripción, precio, enlace (o búsqueda)
+  var REGALOS = [
+    ['R01','Dormitorio','🛏️','Ripley Home','Juego de sábanas 2 plazas, blanco, 144 hilos','100% algodón. Incluye sábana encimera, bajera y dos fundas de almohada.','S/ 89.99','https://simple.ripley.com.pe/set-de-sabanas-ripley-home-lisa-144-hilos-2-plazas-blanco-2077167147860p'],
+    ['R02','Dormitorio','🧺','Ripley Home','Juego de sábanas 2 plazas, taupe','Alternativa en tono beige o taupe. Verifica variante y precio.','Desde S/ 44.99*',buscarEn('f','sábanas 2 plazas')],
+    ['R15','Dormitorio','🛌','Saga Falabella','Cubrecama Jacquard Mercedes','Confirma que la medida sea para cama de 2 plazas.','S/ 139.90',buscarEn('f','cubrecama jacquard 2 plazas')],
+    ['R16','Dormitorio','🛏️','Saga Falabella','Edredón estampado','Confirma que la medida sea para cama de 2 plazas.','S/ 99.90',buscarEn('f','edredón 2 plazas')],
+    ['R21','Dormitorio','🛋️','Precio referencial','Juego de cojines decorativos','Set en tonos beige, blanco o dorado para habitación o sala.','S/ 50–90*',buscarEn('f','cojines decorativos')],
+    ['R22','Dormitorio','🪟','Precio referencial','Cortinas blackout','Verifica las medidas de la ventana antes de comprar.','S/ 100–180*',buscarEn('o','cortinas blackout')],
+    ['R03','Comedor y vajilla','🍽️','Falabella / Sodimac','Vajilla blanca de porcelana, 16 piezas','Para 4 personas. Verifica disponibilidad y composición.','S/ 49.90','https://www.falabella.com.pe/falabella-pe/product/124316733/Juego-de-Vajilla-16-Piezas-Blanco/124316735'],
+    ['R04','Comedor y vajilla','🥂','Falabella','Set de 6 copas Bordaux, 645 ml','Copas elegantes para compartir y celebrar en casa.','S/ 84.90',buscarEn('f','set copas 645 ml')],
+    ['R10','Comedor y vajilla','🪑','Saga Falabella','Mesa auxiliar moderna con detalles tipo mármol','Detalle contemporáneo para sala o dormitorio.','S/ 69.99',buscarEn('f','mesa auxiliar mármol')],
+    ['R23','Comedor y vajilla','🍽️','Precio referencial','Bandeja decorativa','Para servir o decorar, en acabado beige, blanco o dorado.','S/ 50–90*',buscarEn('f','bandeja decorativa')],
+    ['R11','Cocina','🍳','Saga Falabella','Juego de ollas Victoria, 38 piezas, antiadherente','Ollas y utensilios con recubrimiento antiadherente.','S/ 179.90',buscarEn('f','juego de ollas 38 piezas antiadherente')],
+    ['R08','Cocina','☕','Falabella','Cafetera eléctrica 5 tazas','Pequeño electrodoméstico para desayunos.','S/ 89.00',buscarEn('f','cafetera eléctrica')],
+    ['R17','Cocina','🥪','Saga Falabella','Tostadora eléctrica para sándwiches y pan','Para preparar sándwiches y tostar pan.','S/ 145.00',buscarEn('f','tostadora sandwichera')],
+    ['R18','Cocina','🧇','Saga Falabella','Máquina wafflera RAF','Para preparar waffles en casa.','S/ 141.90',buscarEn('f','wafflera RAF')],
+    ['R19','Cocina','🥣','Saga Falabella','Batidora de inmersión Bapi 1500 Luxe Full Set','Con set de accesorios, 1500 W.','S/ 209.00',buscarEn('f','batidora de inmersión Bapi 1500')],
+    ['R20','Cocina','🍿','Saga Falabella','Pop Corn Maker saludable, sin aceite','Máquina para preparar canchita sin aceite.','S/ 49.90',buscarEn('f','pop corn maker')],
+    ['R24','Cocina','♨️','Precio referencial','Hervidor eléctrico','Para agua, infusiones y desayunos.','S/ 70–130*',buscarEn('o','hervidor eléctrico')],
+    ['R12','Decoración','🖼️','Saga Falabella','Arte de pared burbujas doradas','Pieza decorativa de pared en tonos dorados.','S/ 139.93',buscarEn('f','arte de pared burbujas doradas')],
+    ['R13','Decoración','🦋','Saga Falabella','Lámpara de pie LED mariposas, acrílico','Diseño lujoso moderno con detalles en acrílico.','S/ 179.90',buscarEn('f','lámpara de pie LED mariposas')],
+    ['R14','Decoración','🌙','Tienda por confirmar','Escultura decorativa de luna de amor','Figura de 18 × 22 × 6 cm para sala o un rincón especial.','S/ 156.00',null],
+    ['R25','Decoración','🪞','Precio referencial','Espejo decorativo','Marco moderno, ideal en acabado dorado o beige.','S/ 100–180*',buscarEn('f','espejo decorativo')],
+    ['R26','Decoración','🕰️','Precio referencial','Reloj de pared dorado','Reloj decorativo para sala o comedor.','S/ 70–130*',buscarEn('f','reloj de pared dorado')],
+    ['R27','Decoración','💡','Precio referencial','Lámpara de mesa','Lámpara auxiliar en tonos beige, blanco o dorado.','S/ 80–150*',buscarEn('f','lámpara de mesa')]
+  ].map(function (r) { return { id:r[0], cat:r[1], emoji:r[2], tienda:r[3], nombre:r[4], desc:r[5], precio:r[6], url:r[7] }; });
+  var CATEGORIAS = ['Dormitorio', 'Comedor y vajilla', 'Cocina', 'Decoración'];
+
+  var elegidos = [];      // ids que esta persona tiene seleccionados
+  var reservados = [];    // ids ya reservados por alguien
+  var categoria = 'Todos';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function porId(id) { return REGALOS.filter(function (r) { return r.id === id; })[0]; }
+
+  function pintar() {
+    var q = $('buscar').value.trim().toLocaleLowerCase('es');
+    var html = '', total = 0;
+    CATEGORIAS.forEach(function (cat) {
+      if (categoria !== 'Todos' && categoria !== cat) return;
+      var items = REGALOS.filter(function (r) {
+        return r.cat === cat && (!q || (r.nombre + ' ' + r.desc + ' ' + r.tienda).toLocaleLowerCase('es').indexOf(q) >= 0);
+      });
+      if (!items.length) return;
+      total += items.length;
+      html += '<h2>' + esc(cat) + '</h2><div class="rejilla">' + items.map(tarjeta).join('') + '</div>';
+    });
+    $('lista').innerHTML = total ? html : '<div class="rejilla"><p class="vacio">No encontramos ese regalo. Prueba con otra palabra.</p></div>';
+    barra();
+  }
+  function tarjeta(r) {
+    var tomado = reservados.indexOf(r.id) >= 0, sel = elegidos.indexOf(r.id) >= 0;
+    return '<article class="tarjeta' + (tomado ? ' reservado' : '') + (sel ? ' elegido' : '') + '">' +
+      (tomado ? '<span class="cinta">Reservado</span>' : '') +
+      '<div class="emoji" aria-hidden="true">' + r.emoji + '</div><p class="tienda">' + esc(r.tienda) + '</p>' +
+      '<h3>' + esc(r.nombre) + '</h3><p class="desc">' + esc(r.desc) + '</p><p class="precio">' + esc(r.precio) + '</p>' +
+      '<div class="acciones">' +
+        (tomado ? '<button class="btn elegir" type="button" disabled>Ya reservado</button>'
+                : '<button class="btn oscuro elegir" type="button" data-id="' + r.id + '" aria-pressed="' + sel + '">' + (sel ? '✓ Elegido' : 'Elegir') + '</button>') +
+        (r.url && !tomado ? '<a class="btn" href="' + esc(r.url) + '" target="_blank" rel="noopener">Ver tienda</a>' : '') +
+      '</div></article>';
+  }
+  function barra() {
+    var n = elegidos.length;
+    $('barra').classList.toggle('visible', n > 0);
+    $('barra-texto').textContent = n + (n === 1 ? ' regalo elegido' : ' regalos elegidos');
+  }
+
+  // ----- Disponibilidad -----
+  function cargarReservados() {
+    if (PREVIEW) { reservados = ['R03', 'R10']; $('estado-carga').textContent = ''; pintar(); return Promise.resolve(); }
+    var control = new AbortController();
+    var corte = setTimeout(function () { control.abort(); }, 15000);
+    return fetch(URL_REGISTRO + '?accion=regalos&t=' + Date.now(), { cache: 'no-store', signal: control.signal })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error('sin datos');
+        reservados = d.reservados || [];
+        elegidos = elegidos.filter(function (id) { return reservados.indexOf(id) < 0; });
+        $('estado-carga').textContent = '';
+      })
+      .catch(function () {
+        $('estado-carga').textContent = 'No pudimos revisar la disponibilidad ahora. Igual puedes elegir: confirmaremos al reservar.';
+      })
+      .then(function () { clearTimeout(corte); pintar(); });
+  }
+
+  // ----- Eventos -----
+  $('chips').innerHTML = ['Todos'].concat(CATEGORIAS).map(function (c) {
+    return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (c === 'Todos') + '">' + esc(c) + '</button>';
+  }).join('');
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    categoria = b.getAttribute('data-cat');
+    [].forEach.call(document.querySelectorAll('.chip'), function (x) { x.setAttribute('aria-pressed', x === b); });
+    pintar();
+  });
+  $('buscar').addEventListener('input', pintar);
+  $('lista').addEventListener('click', function (e) {
+    var b = e.target.closest('.elegir[data-id]'); if (!b) return;
+    var id = b.getAttribute('data-id'), i = elegidos.indexOf(id);
+    if (i >= 0) elegidos.splice(i, 1); else elegidos.push(id);
+    pintar();
+    var nuevo = document.querySelector('.elegir[data-id="' + id + '"]'); if (nuevo) nuevo.focus({ preventScroll: true });
+  });
+  $('vaciar').addEventListener('click', function () { elegidos = []; pintar(); });
+
+  var dialogo = $('dialogo');
+  function mostrarPaso(paso) { $('paso-datos').hidden = paso !== 'datos'; $('paso-exito').hidden = paso !== 'exito'; }
+  $('reservar').addEventListener('click', function () {
+    $('resumen').innerHTML = elegidos.map(function (id) { return '<li>' + esc(porId(id).nombre) + '</li>'; }).join('');
+    $('msg').textContent = ''; $('msg').className = 'msg';
+    mostrarPaso('datos');
+    if (dialogo.showModal) dialogo.showModal(); else dialogo.setAttribute('open', '');
+    $('nombre').focus();
+  });
+  function cerrar() { if (dialogo.close) dialogo.close(); else dialogo.removeAttribute('open'); }
+  $('cancelar').addEventListener('click', cerrar);
+  $('cerrar').addEventListener('click', cerrar);
+
+  function error(texto) { $('msg').textContent = texto; $('msg').className = 'msg error'; }
+
+  $('formulario').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nombre = $('nombre').value.trim(), tel = $('telefono').value.trim();
+    if (nombre.length < 3) { error('Escribe tu nombre y apellido.'); $('nombre').focus(); return; }
+    if (!/^[+\d][\d\s\-()]{6,24}$/.test(tel)) { error('Escribe un WhatsApp válido, solo números.'); $('telefono').focus(); return; }
+    var boton = $('enviar'); boton.disabled = true; boton.textContent = 'Reservando…';
+    var ids = elegidos.slice();
+
+    var envio = PREVIEW
+      ? new Promise(function (ok) { setTimeout(function () { ok({ ok: true, reservados: ids }); }, 600); })
+      : fetch(URL_REGISTRO, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ tipo: 'regalo', nombre: nombre, whatsapp: tel, regalos: ids }) }).then(function (r) { return r.json(); });
+
+    envio.then(function (d) {
+      if (d && d.ok) {
+        reservados = reservados.concat(ids); elegidos = [];
+        var nombres = ids.map(function (id) { return '• ' + porId(id).nombre; }).join('\n');
+        var texto = 'Hola Lucy y Jhon ❤️\nSoy ' + nombre + '.\nMi WhatsApp: ' + tel + '.\nReservé en su lista de regalos:\n' + nombres + '\n¡Muchas felicidades!';
+        $('avisar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
+        $('exito-texto').textContent = ids.length === 1 ? 'Tu regalo quedó reservado y ya nadie más podrá elegirlo.' : 'Tus ' + ids.length + ' regalos quedaron reservados y ya nadie más podrá elegirlos.';
+        mostrarPaso('exito'); pintar();
+      } else if (d && d.tomados && d.tomados.length) {
+        var perdidos = d.tomados.map(function (id) { return porId(id) ? porId(id).nombre : id; });
+        reservados = reservados.concat(d.tomados);
+        elegidos = elegidos.filter(function (id) { return d.tomados.indexOf(id) < 0; });
+        pintar();
+        error('Otra persona acaba de reservar: ' + perdidos.join(', ') + '. No se guardó ninguna reserva; revisa tu selección y vuelve a confirmar.');
+        $('resumen').innerHTML = elegidos.map(function (id) { return '<li>' + esc(porId(id).nombre) + '</li>'; }).join('');
+        if (!elegidos.length) setTimeout(cerrar, 4000);
+      } else {
+        error('No pudimos guardar la reserva. Revisa tu conexión e inténtalo otra vez.');
+      }
+    }).catch(function () {
+      error('No pudimos guardar la reserva. Revisa tu conexión e inténtalo otra vez.');
+    }).then(function () { boton.disabled = false; boton.textContent = 'Confirmar reserva'; });
+  });
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarReservados(); });
+  if (PREVIEW) $('vista-previa').hidden = false;
+  pintar();
+  cargarReservados();
+})();
+</script>
+</body>
+</html>
