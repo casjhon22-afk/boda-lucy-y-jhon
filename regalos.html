@@ -332,6 +332,14 @@
     }).then(function () { boton.disabled = false; boton.textContent = 'Confirmar reserva'; });
   });
 
+  // Dentro de la invitación (con la música sonando), "Volver" cierra este panel en vez de cambiar de página.
+  if (/[?&]embed=1/.test(location.search) && window.parent !== window) {
+    document.querySelector('.volver').addEventListener('click', function (e) {
+      e.preventDefault();
+      window.parent.postMessage('cerrar-regalos', location.origin);
+    });
+  }
+
   document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarReservados(); });
   if (PREVIEW) $('vista-previa').hidden = false;
   pintar();

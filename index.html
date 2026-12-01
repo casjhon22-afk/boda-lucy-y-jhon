@@ -238,6 +238,14 @@
   .marca-rosas .abajo { right:-18px; bottom:-16px; }
   .estilo-2 { opacity:.24; }
   .historia p:not(.relieve) { text-shadow:0 0 5px #fffdf8, 0 0 10px #fffdf8; }
+  #capa-regalos { position:fixed; inset:0; z-index:100; background:#fffcf5; }
+  #capa-regalos[hidden] { display:none; }
+  #capa-regalos iframe { display:block; width:100%; height:100%; border:0; }
+  .mini-musica { position:absolute; top:10px; right:10px; z-index:2; width:48px; height:48px; border:1px solid #c9b58b; border-radius:50%; background:rgba(255,252,245,.95); color:#5a4d3d; box-shadow:0 6px 14px -6px rgba(50,35,10,.6); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .mini-musica[hidden] { display:none; }
+  .mini-musica svg { width:22px; height:22px; fill:currentColor; }
+  .mini-musica .ico-pausa, .mini-musica.sonando .ico-play { display:none; }
+  .mini-musica.sonando .ico-pausa { display:inline; }
   .animado .carta:not(.portada) { opacity:0; transform:translateY(30px); transition:opacity 1s ease, transform 1s ease; }
   .animado .carta.visible { opacity:1; transform:none; }
   #intro { background:#ece5d6 var(--marmol); }
@@ -837,6 +845,54 @@
     setTimeout(entrar, sinMovimiento ? 0 : 3100);
   });
   $('saltar').addEventListener('click', entrar);
+
+  // ===== Lista de regalos dentro de la misma página: así la música no se corta =====
+  var capaRegalos = null;
+  function crearCapaRegalos() {
+    capaRegalos = document.createElement('div');
+    capaRegalos.id = 'capa-regalos';
+    capaRegalos.hidden = true;
+    capaRegalos.setAttribute('role', 'dialog');
+    capaRegalos.setAttribute('aria-modal', 'true');
+    capaRegalos.setAttribute('aria-label', 'Lista de regalos');
+    capaRegalos.innerHTML = '<iframe title="Lista de regalos de Lucy y Jhon"></iframe>' +
+      '<button type="button" class="mini-musica" id="mini-musica" aria-label="Pausar o reproducir la música"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="ico-play" d="M13 8l20 12l-20 12z"/><path class="ico-pausa" d="M11 9h6v22h-6zM23 9h6v22h-6z"/></svg></button>';
+    document.body.appendChild(capaRegalos);
+    $('mini-musica').addEventListener('click', function () { $('play').click(); });
+    // El icono del botón sigue al del reproductor principal.
+    var reflejo = function () { $('mini-musica').classList.toggle('sonando', $('play').classList.contains('sonando')); };
+    new MutationObserver(reflejo).observe($('play'), { attributes: true, attributeFilter: ['class'] });
+    reflejo();
+  }
+  function abrirRegalos() {
+    if (!capaRegalos) crearCapaRegalos();
+    var marco = capaRegalos.querySelector('iframe');
+    if (!marco.getAttribute('src')) marco.setAttribute('src', 'regalos.html?embed=1');
+    var musicaOculta = getComputedStyle(document.querySelector('[data-s="musica"]')).display === 'none';
+    $('mini-musica').hidden = musicaOculta;
+    capaRegalos.hidden = false;
+    document.body.style.overflow = 'hidden';
+    history.pushState({ regalos: 1 }, '');
+  }
+  function ocultarRegalos() {
+    if (!capaRegalos || capaRegalos.hidden) return;
+    capaRegalos.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function cerrarRegalos() {
+    if (history.state && history.state.regalos) history.back(); else ocultarRegalos();
+  }
+  window.addEventListener('popstate', ocultarRegalos);
+  window.addEventListener('message', function (e) {
+    if (e.origin === location.origin && e.data === 'cerrar-regalos') cerrarRegalos();
+  });
+  document.addEventListener('click', function (e) {
+    var enlace = e.target.closest && e.target.closest('a[href="regalos.html"]');
+    if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    abrirRegalos();
+  });
+
   if (location.protocol !== 'https:' && /ir=historia/.test(location.search)) {
     entrar();
     setTimeout(function () { document.querySelector('.historia').scrollIntoView(); window.scrollBy(0, -64); }, 900);
