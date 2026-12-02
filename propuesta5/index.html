@@ -284,6 +284,10 @@
   @media (max-width:360px) { .contenido { padding-left:4px; padding-right:4px; } .pie button { width:92px; letter-spacing:0; } .avance { width:78px; } .pie { gap:7px !important; } .barra { gap:5px; } .barra button { padding:6px 8px; letter-spacing:0; } .opciones { flex-direction:column; } }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .capa { display:none; } }
 
+  /* Sin la barra de atajos de arriba */
+  .barra { display:none !important; }
+  main { padding-top:26px; }
+
   /* ===== Transiciones (solo movimiento: el diseño es el de la invitación original) ===== */
   .portada .contenido { will-change:transform,opacity; }
   .animado main .carta:nth-of-type(odd):not(.portada) { --dx:-36px; --rot:-1.3deg; }
