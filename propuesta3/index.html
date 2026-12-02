@@ -117,7 +117,8 @@
   .frase { margin-top:46px; text-align:center; font:700 25px/1.25 var(--mano); max-width:360px; margin-inline:auto; }
 
   /* ===== Borde rasgado: la sección oscura sube sobre la portada ===== */
-  main > section:not(.hero) { position:relative; z-index:1; }
+  main > section:not(.hero), main > .fondo-foto { position:relative; z-index:1; }
+  .fondo-foto { background:var(--carbon); }
   .rasga { margin-top:26px; }
   .rasga::before { content:''; position:absolute; left:0; right:0; top:-25px; height:26px; background:var(--carbon); clip-path:var(--rasgo); }
 
@@ -173,6 +174,13 @@
   .damero .botones { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
 
   /* ===== Foto con marco de vestimenta ===== */
+  /* En pantallas anchas las fotos grandes se encuadran completas, sin acercarse de más */
+  @media (min-width:700px) {
+    .foto-completa { height:auto; aspect-ratio:4/3; max-width:860px; margin-inline:auto; }
+    .foto-completa img { object-position:50% 40%; }
+    .vestir { height:auto; aspect-ratio:720/684; max-width:720px; margin-inline:auto; }
+    .vestir img { object-position:50% 35%; }
+  }
   .vestir { position:relative; height:min(118vw,560px); overflow:hidden; background:#111; }
   .vestir img { position:absolute; inset:-6% 0; width:100%; height:112%; object-fit:cover; object-position:50% 30%; filter:grayscale(1) brightness(.62); will-change:transform; }
   .marco-vestir { position:absolute; left:calc(50% - min(84vw,330px) / 2); bottom:9%; width:min(84vw,330px); padding:12px; background:repeating-linear-gradient(45deg,#f3f2ee 0 6px,#3b3b39 6px 8px); }
@@ -305,13 +313,13 @@
   </section>
 
   <!-- Foto completa y botón en forma de flor -->
-  <section class="foto-completa" aria-label="Foto">
-    <img src="bn-vertical.jpg" alt="Lucy y Jhon" data-parallax width="688" height="860">
+  <div class="fondo-foto"><section class="foto-completa" aria-label="Foto">
+    <picture><source media="(min-width:700px)" srcset="bn-ancha.jpg"><img src="bn-vertical.jpg" alt="Lucy y Jhon" data-parallax width="688" height="860"></picture>
     <a class="flor-boton rev escala" href="#historia" id="flor" aria-label="Abrir Nuestra historia">
       <svg viewBox="0 0 160 160" aria-hidden="true"><g fill="#f3f2ee" stroke="#d4d1c8" stroke-width="2"><circle cx="80" cy="34" r="30"/><circle cx="124" cy="66" r="30"/><circle cx="107" cy="118" r="30"/><circle cx="53" cy="118" r="30"/><circle cx="36" cy="66" r="30"/><circle cx="80" cy="82" r="38"/></g></svg>
       <span>Nuestra<br>Historia →</span>
     </a>
-  </section>
+  </section></div>
 
   <!-- Ceremonia y recepción -->
   <section class="tela" aria-label="Ceremonia y recepción">
@@ -345,14 +353,14 @@
   </section>
 
   <!-- Código de vestimenta -->
-  <section class="vestir" aria-label="Código de vestimenta">
+  <div class="fondo-foto"><section class="vestir" aria-label="Código de vestimenta">
     <img src="bn-oval.jpg" alt="" data-parallax width="720" height="684">
     <div class="marco-vestir rev"><div>
       <p class="t">Código de vestimenta</p>
       <p class="e">Elegante</p>
       <p>Queremos vernos todos muy elegantes para celebrar este día.</p>
     </div></div>
-  </section>
+  </section></div>
 
   <!-- Muestras de cariño -->
   <section class="piedra" aria-label="Muestras de cariño">
@@ -502,7 +510,7 @@
   var fotos = [].slice.call(document.querySelectorAll('[data-parallax]'));
   function paralaje() {
     fotos.forEach(function (img) {
-      var r = img.parentNode.getBoundingClientRect(), h = window.innerHeight;
+      var r = img.closest('section').getBoundingClientRect(), h = window.innerHeight;
       if (r.bottom < 0 || r.top > h) return;
       var t = (r.top + r.height / 2 - h / 2) / h;
       img.style.transform = 'translateY(' + (t * -36).toFixed(1) + 'px)';
