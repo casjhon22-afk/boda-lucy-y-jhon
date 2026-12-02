@@ -144,7 +144,26 @@
   .abriendo .solapa svg { opacity:1; }
   .abriendo .primera { transform:translateY(-60%); }
   .pista { color:#fffaf0; font:500 12px var(--capitales); letter-spacing:3px; text-transform:uppercase; transition:opacity .4s; }
-  .abriendo .pista { opacity:0; }
+  .abriendo .pista, .abriendo .pista-musica { opacity:0; }
+  .pista-musica { margin-top:-14px; color:#fffaf0; font:italic 500 17px var(--serif); letter-spacing:.5px; transition:opacity .4s; }
+  /* Carta: más contenido */
+  .primera { display:flex; flex-direction:column; align-items:center; padding-top:7%; }
+  .primera .nom { display:block; font:400 44px/1.15 var(--caligrafia); margin:6px 0 4px; }
+  .primera .rayita { display:block; width:70px; height:1px; margin:6px auto 9px; background:linear-gradient(90deg,transparent,var(--oro),transparent); }
+  .primera em { display:block; margin-top:6px; font:italic 500 19px var(--serif); color:#8b7036; letter-spacing:.5px; }
+  /* Forro vino con hojas doradas */
+  .solapa svg { background:linear-gradient(160deg,#5c1b29,#7e2c3c 55%,#5a1a27); }
+  /* Resplandor dorado al romper el sello */
+  .resplandor { left:-18%; right:-18%; top:-40%; bottom:-10%; z-index:1; pointer-events:none; opacity:0; mix-blend-mode:screen; background:radial-gradient(circle at 50% 55%,rgba(255,226,150,.95) 0%,rgba(255,214,120,.5) 28%,transparent 62%); }
+  .abriendo .resplandor { animation:brillo 2.2s .35s ease-out both; }
+  @keyframes brillo { 0% { opacity:0; transform:scale(.35); } 35% { opacity:1; } 100% { opacity:0; transform:scale(1.25); } }
+  /* Pétalos y destellos al abrir */
+  #polvo { position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
+  #polvo i { position:absolute; left:50%; top:46%; display:block; opacity:0; animation:cae var(--dur) var(--ret) cubic-bezier(.3,.6,.4,1) both; }
+  #polvo i.petalo { width:11px; height:15px; background:radial-gradient(circle at 30% 25%,#c4435a,#8a1f33 70%); border-radius:70% 30% 70% 30%; }
+  #polvo i.chispa { width:5px; height:5px; border-radius:50%; background:#ffe9a8; box-shadow:0 0 8px 3px rgba(255,220,130,.85); }
+  @keyframes cae { 0% { opacity:0; transform:translate(0,0) rotate(0); } 12% { opacity:1; } 45% { transform:translate(calc(var(--dx) * .6),var(--sube)) rotate(120deg); } 100% { opacity:0; transform:translate(var(--dx),var(--baja)) rotate(var(--giro)); } }
+  @media (prefers-reduced-motion:reduce) { #polvo, .resplandor { display:none; } }
   #saltar { min-height:44px; padding:8px 14px; background:none; border:0; color:#fffaf0; font:500 17px var(--serif); text-decoration:underline; cursor:pointer; }
   #saltar:focus-visible, .sobre:focus-visible { outline-color:#fffaf0; }
 
@@ -250,7 +269,8 @@
   .animado .carta:not(.portada) { opacity:0; transform:translateY(30px); transition:opacity 1s ease, transform 1s ease; }
   .animado .carta.visible { opacity:1; transform:none; }
   #intro { background:#ece5d6 var(--marmol); }
-  .pista, #saltar { color:#4c3d19; }
+  .pista, .pista-musica, #saltar { color:#4c3d19; }
+  .pista-musica { color:#7a6330; }
   #saltar:focus-visible, .sobre:focus-visible { outline-color:#4c3d19; }
 
   @media (max-height:700px) {
@@ -270,12 +290,14 @@
 <div id="intro">
   <button type="button" class="sobre" id="abrir" aria-label="Abrir la invitación de Lucy y Jhon. Sello con las iniciales L y J">
     <span class="fondo lino"></span>
-    <span class="primera">Lucy &amp; Jhon<small>19 · 12 · 2026</small></span>
+    <span class="resplandor" aria-hidden="true"></span>
+    <span class="primera"><small>Nuestra boda</small><b class="nom">Lucy &amp; Jhon</b><i class="rayita"></i><small>Sábado · 19 · 12 · 2026</small><em>Cajamarca</em></span>
     <span class="frente"><i class="lino"></i><i class="lino"></i><i class="lino"></i></span>
     <span class="solapa"><i class="lino"></i><svg id="forro" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"></svg></span>
     <span class="sello" aria-hidden="true"><span class="izq"></span><span class="der"></span></span>
   </button>
   <p class="pista">Toca el sello para abrir</p>
+  <p class="pista-musica">♫ Esta invitación tiene música</p>
   <button type="button" id="saltar">Saltar apertura</button>
 </div>
 
@@ -740,12 +762,12 @@
 
   // Forro del sobre con hojas finas.
   function forro() {
-    var s = '<g opacity=".8">';
+    var s = '<g opacity=".85">';
     for (var f = 0; f < 6; f++) {
       for (var c = 0; c < 9; c++) {
         var x = c * 38 + (f % 2) * 19 - 6, y = f * 36 + 8;
-        s += '<path d="M' + x + ' ' + (y + 22) + 'Q' + (x + 5) + ' ' + (y + 10) + ' ' + (x + 3) + ' ' + y + '" fill="none" stroke="#ecdcb2" stroke-width=".8"/>' +
-          hojaDe(x + 3, y + 6, -35, 11, '#ecdcb2') + hojaDe(x + 4, y + 13, 215, 11, '#ecdcb2') + hojaDe(x + 3, y + 18, -35, 11, '#ecdcb2');
+        s += '<path d="M' + x + ' ' + (y + 22) + 'Q' + (x + 5) + ' ' + (y + 10) + ' ' + (x + 3) + ' ' + y + '" fill="none" stroke="#e0c070" stroke-width=".8"/>' +
+          hojaDe(x + 3, y + 6, -35, 11, '#e0c070') + hojaDe(x + 4, y + 13, 215, 11, '#e0c070') + hojaDe(x + 3, y + 18, -35, 11, '#e0c070');
       }
     }
     $('forro').innerHTML = s + '</g>';
@@ -840,9 +862,27 @@
     window.scrollTo(0, 0);
     setTimeout(function () { intro.hidden = true; }, sinMovimiento ? 0 : 700);
   }
+  // Pétalos de rosa y destellos dorados que salen de la carta al abrir el sobre.
+  function lluvia() {
+    var capa = document.createElement('div');
+    capa.id = 'polvo';
+    capa.setAttribute('aria-hidden', 'true');
+    for (var n = 0; n < 34; n++) {
+      var p = document.createElement('i');
+      var petalo = n % 3 !== 0;
+      p.className = petalo ? 'petalo' : 'chispa';
+      var lado = Math.random() * 2 - 1;
+      p.style.cssText = '--dx:' + Math.round(lado * (petalo ? 150 : 190)) + 'px;--sube:' + -Math.round(40 + Math.random() * 140) + 'px;--baja:' + Math.round(80 + Math.random() * 260) +
+        'px;--giro:' + Math.round((Math.random() * 2 - 1) * 540) + 'deg;--dur:' + (2.2 + Math.random() * 1.4).toFixed(2) + 's;--ret:' + (0.9 + Math.random() * 1.3).toFixed(2) + 's;' +
+        'margin-left:' + Math.round((Math.random() * 2 - 1) * 70) + 'px';
+      capa.appendChild(p);
+    }
+    $('intro').appendChild(capa);
+  }
   $('abrir').addEventListener('click', function () {
     if (intro.classList.contains('abriendo')) return;
     intro.classList.add('abriendo');
+    if (!sinMovimiento) lluvia();
     setTimeout(entrar, sinMovimiento ? 0 : 3100);
   });
   $('saltar').addEventListener('click', entrar);
