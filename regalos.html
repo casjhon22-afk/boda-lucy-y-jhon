@@ -98,7 +98,7 @@
 
 <main>
   <div class="vista-previa" id="vista-previa" hidden>Vista previa: las reservas no se guardan.</div>
-  <p class="aviso">Los precios son referenciales y pueden variar. Los enlaces abren la búsqueda de la tienda: confirma modelo, medidas, precio y envío a Cajamarca antes de comprar.</p>
+  <p class="aviso">Precios y enlaces revisados el 2 de diciembre de 2026 en cada tienda. Pueden cambiar: confirma stock, medidas, precio final y envío a Cajamarca antes de comprar.</p>
 
   <div class="herramientas">
     <input type="search" id="buscar" placeholder="Buscar: sábanas, cafetera, lámpara…" aria-label="Buscar un regalo" autocomplete="off">
@@ -159,29 +159,29 @@
   }
   // id, categoría, emoji, tienda, nombre, descripción, precio, enlace (o búsqueda)
   var REGALOS = [
-    ['R01','Dormitorio','🛏️','Ripley Home','Juego de sábanas 2 plazas, blanco, 144 hilos','100% algodón. Incluye sábana encimera, bajera y dos fundas de almohada.','S/ 89.99','https://simple.ripley.com.pe/set-de-sabanas-ripley-home-lisa-144-hilos-2-plazas-blanco-2077167147860p'],
-    ['R02','Dormitorio','🧺','Ripley Home','Juego de sábanas 2 plazas, taupe','Alternativa en tono beige o taupe. Verifica variante y precio.','Desde S/ 44.99*',buscarEn('f','sábanas 2 plazas')],
-    ['R15','Dormitorio','🛌','Saga Falabella','Cubrecama Jacquard Mercedes','Confirma que la medida sea para cama de 2 plazas.','S/ 139.90',buscarEn('f','cubrecama jacquard 2 plazas')],
-    ['R16','Dormitorio','🛏️','Saga Falabella','Edredón estampado','Confirma que la medida sea para cama de 2 plazas.','S/ 99.90',buscarEn('f','edredón 2 plazas')],
-    ['R21','Dormitorio','🛋️','Precio referencial','Juego de cojines decorativos','Set en tonos beige, blanco o dorado para habitación o sala.','S/ 50–90*',buscarEn('f','cojines decorativos')],
-    ['R22','Dormitorio','🪟','Precio referencial','Cortinas blackout','Verifica las medidas de la ventana antes de comprar.','S/ 100–180*',buscarEn('o','cortinas blackout')],
-    ['R03','Comedor y vajilla','🍽️','Falabella / Sodimac','Vajilla blanca de porcelana, 16 piezas','Para 4 personas. Verifica disponibilidad y composición.','S/ 49.90','https://www.falabella.com.pe/falabella-pe/product/124316733/Juego-de-Vajilla-16-Piezas-Blanco/124316735'],
-    ['R04','Comedor y vajilla','🥂','Falabella','Set de 6 copas Bordaux, 645 ml','Copas elegantes para compartir y celebrar en casa.','S/ 84.90',buscarEn('f','set copas 645 ml')],
-    ['R10','Comedor y vajilla','🪑','Saga Falabella','Mesa auxiliar moderna con detalles tipo mármol','Detalle contemporáneo para sala o dormitorio.','S/ 69.99',buscarEn('f','mesa auxiliar mármol')],
-    ['R23','Comedor y vajilla','🍽️','Precio referencial','Bandeja decorativa','Para servir o decorar, en acabado beige, blanco o dorado.','S/ 50–90*',buscarEn('f','bandeja decorativa')],
-    ['R11','Cocina','🍳','Saga Falabella','Juego de ollas Victoria, 38 piezas, antiadherente','Ollas y utensilios con recubrimiento antiadherente.','S/ 179.90',buscarEn('f','juego de ollas 38 piezas antiadherente')],
-    ['R08','Cocina','☕','Falabella','Cafetera eléctrica 5 tazas','Pequeño electrodoméstico para desayunos.','S/ 89.00',buscarEn('f','cafetera eléctrica')],
-    ['R17','Cocina','🥪','Saga Falabella','Tostadora eléctrica para sándwiches y pan','Para preparar sándwiches y tostar pan.','S/ 145.00',buscarEn('f','tostadora sandwichera')],
-    ['R18','Cocina','🧇','Saga Falabella','Máquina wafflera RAF','Para preparar waffles en casa.','S/ 141.90',buscarEn('f','wafflera RAF')],
-    ['R19','Cocina','🥣','Saga Falabella','Batidora de inmersión Bapi 1500 Luxe Full Set','Con set de accesorios, 1500 W.','S/ 209.00',buscarEn('f','batidora de inmersión Bapi 1500')],
-    ['R20','Cocina','🍿','Saga Falabella','Pop Corn Maker saludable, sin aceite','Máquina para preparar canchita sin aceite.','S/ 49.90',buscarEn('f','pop corn maker')],
-    ['R24','Cocina','♨️','Precio referencial','Hervidor eléctrico','Para agua, infusiones y desayunos.','S/ 70–130*',buscarEn('o','hervidor eléctrico')],
-    ['R12','Decoración','🖼️','Saga Falabella','Arte de pared burbujas doradas','Pieza decorativa de pared en tonos dorados.','S/ 139.93',buscarEn('f','arte de pared burbujas doradas')],
-    ['R13','Decoración','🦋','Saga Falabella','Lámpara de pie LED mariposas, acrílico','Diseño lujoso moderno con detalles en acrílico.','S/ 179.90',buscarEn('f','lámpara de pie LED mariposas')],
-    ['R14','Decoración','🌙','Tienda por confirmar','Escultura decorativa de luna de amor','Figura de 18 × 22 × 6 cm para sala o un rincón especial.','S/ 156.00',null],
-    ['R25','Decoración','🪞','Precio referencial','Espejo decorativo','Marco moderno, ideal en acabado dorado o beige.','S/ 100–180*',buscarEn('f','espejo decorativo')],
-    ['R26','Decoración','🕰️','Precio referencial','Reloj de pared dorado','Reloj decorativo para sala o comedor.','S/ 70–130*',buscarEn('f','reloj de pared dorado')],
-    ['R27','Decoración','💡','Precio referencial','Lámpara de mesa','Lámpara auxiliar en tonos beige, blanco o dorado.','S/ 80–150*',buscarEn('f','lámpara de mesa')]
+    ["R01","Dormitorio","🛏️","Ripley","Juego de sábanas 2 plazas, blanco, 144 hilos","100% algodón. Incluye sábana encimera, bajera y dos fundas de almohada.","S/ 109.99","https://simple.ripley.com.pe/set-de-sabanas-ripley-home-lisa-144-hilos-2-plazas-blanco-2077167147860p"],
+    ["R02","Dormitorio","🧺","Ripley","Juego de sábanas Ripley Home Embossed 2 plazas, taupe","Set de microfibra 100% poliéster para cama de 2 plazas; incluye sábana y fundas de almohada.","S/ 49.99","https://simple.ripley.com.pe/set-de-sabanas-ripley-home-embossed-2-plazas-taupe-2077217687810p"],
+    ["R15","Dormitorio","🛌","Falabella","Cubrecama Jacquard Mercedes","Confirmar medidas para cama de 2 plazas.","S/ 159.90","https://www.falabella.com.pe/falabella-pe/product/prod15660019/Cubrecama-Jacquard-Mercedes-Roberta-Allen/882402332"],
+    ["R16","Dormitorio","🛏️","Falabella","Edredón estampado Basement Home, beige","Edredón de poliéster en tono beige. El precio cambia según la medida: verifica que elijas 2 plazas.","S/ 159.90","https://www.falabella.com.pe/falabella-pe/product/prod18441165/Edredon-Estampado-Basement-Home/883209112"],
+    ["R21","Dormitorio","🛋️","Hogar Sis","Set de 3 cojines decorativos verde y estampado","Incluye tres cojines de 45 × 45 cm: dos verdes lisos y uno estampado de cactus, con fundas lavables.","S/ 99.90","https://hogar.sisteus.com/product/set-de-cojines-decorativos-x3"],
+    ["R22","Dormitorio","🪟","Sodimac","Cortina blackout textura taupe 140 × 220 cm","Cortina Just Home Collection en poliéster, color taupe, con argollas. Incluye un paño; verifica cuántos necesitas para tu ventana.","S/ 39.90 c/u","https://www.sodimac.com.pe/sodimac-pe/articulo/113326345/cortina-blackout-textura-140x220cm-taupe/113326347"],
+    ["R03","Comedor y vajilla","🍽️","Falabella","Vajilla blanca de porcelana, 16 piezas","Para 4 personas. Verificar disponibilidad y composición.","S/ 49.90","https://www.falabella.com.pe/falabella-pe/product/124316733/Juego-de-Vajilla-16-Piezas-Blanco/124316735"],
+    ["R04","Comedor y vajilla","🥂","Falabella","Set de 6 copas de vino tinto 506 ml Schott Zwiesel","Set de seis copas de vino tinto de 506 ml, de la marca Schott Zwiesel.","S/ 149.90","https://www.falabella.com.pe/falabella-pe/product/880865737/set-x6-copas-vino-tinto-506-ml"],
+    ["R10","Comedor y vajilla","🪑","Falabella","Mesa auxiliar redonda mármol dorada 40 cm","Mesa auxiliar redonda con tapa tipo mármol y base dorada, de 40 cm.","S/ 199.90","https://www.falabella.com.pe/falabella-pe/product/882525181/mesa-auxiliar-redonda-marmol-dorada-40cm"],
+    ["R23","Comedor y vajilla","🍽️","Ripley","Set de 5 fuentes Ripley Home aperitivo mármol","Set de cinco fuentes para servir aperitivos, con acabado tipo mármol.","S/ 29.99","https://simple.ripley.com.pe/set-5-fuentes-ripley-home-aperitivo-marmol-2089282943548p"],
+    ["R11","Cocina","🍳","Falabella","Juego de ollas Victoria, 38 piezas, antiadherente","Juego de ollas y utensilios con recubrimiento antiadherente.","S/ 249.90","https://www.falabella.com.pe/falabella-pe/product/prod17390125/juego-de-ollas-38-piezas-antiadherente-victoria-tramontina/882891845"],
+    ["R08","Cocina","☕","Falabella","Cafetera eléctrica Oster 5 tazas roja","Cafetera de filtro Oster, modelo BVSTDCS51B, con capacidad de 1.2 litros.","S/ 89.00","https://www.falabella.com.pe/falabella-pe/product/20926139/Cafetera-Electrica-5-Tazas-Roja-BVSTDCS51B/20926139"],
+    ["R17","Cocina","🥪","Sodimac","Tostadora eléctrica ATMA Disney Mickey 880 W","Tostadora para dos rebanadas, con siete niveles de tostado, funciones para descongelar y recalentar. Sin stock en Sodimac al revisar: consulta disponibilidad.","S/ 59.00","https://www.sodimac.com.pe/sodimac-pe/articulo/140629151/Tostadora-Electrica-Atma-Disney-Toat39pe-Diseno-Mickey-880W/140629152"],
+    ["R18","Cocina","🧇","Falabella","Máquina wafflera RAF","Wafflera para preparar waffles en casa.","S/ 98.90","https://www.falabella.com.pe/falabella-pe/product/154347595/wafflera-electrica-raf-1000w-antiadherente-con-diseno-de-corazon-5-secciones/154347596"],
+    ["R19","Cocina","🥣","Falabella","Batidora de inmersión Bapi 1500 Luxe Full Set con accesorios, 1500 W","Batidora de inmersión con set de accesorios.","S/ 209.00","https://www.falabella.com.pe/falabella-pe/product/155913136/batidora-de-inmersion-taurus-bapi-1500-luxe-full-set-con-accesorios-1500-w/155913137"],
+    ["R20","Cocina","🍿","Sodimac","Pop Corn Maker ATMA Disney sin aceite 1200 W","Máquina de aire caliente para preparar canchita sin añadir aceite; capacidad aproximada de 60 g. Sin stock en Sodimac al revisar: consulta disponibilidad.","S/ 59.00","https://www.sodimac.com.pe/sodimac-pe/articulo/140629149/pop-corn-maker-canchita-sin-aceite-atma-disney-poat9801pe/140629150"],
+    ["R24","Cocina","♨️","Sodimac","Hervidora Xiaomi multifuncional 1.5 litros","Hervidor eléctrico multifuncional de 1.5 litros, con temperatura preconfigurable.","S/ 159.00","https://www.sodimac.com.pe/sodimac-pe/articulo/141250441/Hervidora-Xiaomi-Multifuncional-Preconfigurable-1.5-Litros/141250442"],
+    ["R12","Decoración","🖼️","Falabella","Cuadro decorativo metálico dorado 3D para pared","Adorno metálico dorado de estilo moderno, con diseño en relieve y medidas aproximadas de 60 × 40 cm.","S/ 34.90","https://www.falabella.com.pe/falabella-pe/product/144957151/Cuadro-Decorativo-Metalico-Dorado-3D-Pared-sala-Moderna/144957152"],
+    ["R13","Decoración","🦋","Ripley","Lámpara de pie Ripley Home dorada, pantalla blanca, 150 cm","Lámpara de pie de 150 cm, con estructura dorada y pantalla blanca.","S/ 229.00","https://simple.ripley.com.pe/lampara-de-pie-ripley-home-dorada-pantalla-blanca-150-cm-2030311803579p"],
+    ["R14","Decoración","🌙","Falabella","Escultura decorativa de luna de amor 18 × 22 × 6 cm","Figura decorativa para sala o un rincón especial.","S/ 159.00","https://www.falabella.com.pe/falabella-pe/product/158788345/escultura-decorativa-luna-de-amor-18x22x6-cm/158788346"],
+    ["R25","Decoración","🪞","Ripley","Espejo Ripley Home ovalado de vidrio dorado, 60 × 100 cm","Espejo ovalado con marco dorado, de 60 × 100 cm.","S/ 149.99","https://simple.ripley.com.pe/espejo-ripley-home-ovalado-vidrio-dorado-60-x-100-cm-2030320209126p"],
+    ["R26","Decoración","🕰️","Hogar Sis","Reloj de pared romano dorado","Reloj calado de metal dorado con números romanos, de 60 cm de diámetro. Requiere una pila AA.","S/ 149.90","https://hogar.sisteus.com/product/reloj-de-pared-romano-dorado"],
+    ["R27","Decoración","💡","Ripley","Lámpara de mesa Ripley Home Estrella, madera blanca, 18 × 18 cm","Lámpara de mesa de madera blanca con forma de estrella, de 18 × 18 cm.","S/ 119.00","https://simple.ripley.com.pe/lampara-de-mesa-ripley-home-estrella-kids-madera-blanco-18x18-cm-2030311803623p"]
   ].map(function (r) { return { id:r[0], cat:r[1], emoji:r[2], tienda:r[3], nombre:r[4], desc:r[5], precio:r[6], url:r[7] }; });
   var CATEGORIAS = ['Dormitorio', 'Comedor y vajilla', 'Cocina', 'Decoración'];
 
