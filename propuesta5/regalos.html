@@ -303,8 +303,8 @@
     envio.then(function (d) {
       if (d && d.ok) {
         reservados = reservados.concat(ids); elegidos = [];
-        var nombres = ids.map(function (id) { return '• ' + porId(id).nombre; }).join('\n');
-        var texto = 'Hola Lucy y Jhon ❤️\nSoy ' + nombre + '.\nMi WhatsApp: ' + tel + '.\nReservé en su lista de regalos:\n' + nombres + '\n¡Muchas felicidades!';
+        var nombres = ids.map(function (id) { return '🎁 ' + porId(id).nombre; }).join('\n');
+        var texto = '💍 *Reserva de regalo* 💍\n\nHola Lucy y Jhon, soy *' + nombre + '* 🤍\nCon mucho cariño reservé en su lista de regalos:\n\n' + nombres + '\n\n📱 Mi WhatsApp: ' + tel + '\n\n¡Muchas felicidades! ✨ Los acompañaré el 19 de diciembre.';
         $('avisar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
         var abierto = false;
         if (ventana) { try { ventana.location.href = $('avisar').href; abierto = true; } catch (x) { abierto = false; } }
