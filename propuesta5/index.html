@@ -117,7 +117,7 @@
 
   /* ===== Sobre y sello ===== */
   #intro { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; overflow:hidden; background:radial-gradient(circle at 50% 40%,rgba(255,243,214,.25),transparent 55%), linear-gradient(rgba(117,106,91,.86),rgba(76,67,54,.95)), var(--grano); background-color:var(--vison); transition:opacity .7s; }
-  #intro.fuera { opacity:0; pointer-events:none; }
+  #intro.fuera { opacity:0; pointer-events:none; transition:opacity 1.6s ease; }
   .sobre { position:relative; width:min(90vw,390px); aspect-ratio:10/7; margin-top:30px; border:0; background:none; cursor:pointer; perspective:1100px; }
   .sobre > span { position:absolute; display:block; }
   .lino { background:linear-gradient(rgba(217,203,178,.78),rgba(217,203,178,.78)), var(--grano); background-color:var(--lino); }
@@ -143,6 +143,16 @@
   .abriendo .solapa { transform:rotateX(180deg); z-index:0; }
   .abriendo .solapa svg { opacity:1; }
   .abriendo .primera { transform:translateY(-60%); }
+  /* Movimiento del sobre de la propuesta 6: flota, la carta sale, y el sobre se acerca mientras la carta crece */
+  @keyframes entra-sobre { from { opacity:0; transform:translateY(26px); } to { opacity:1; transform:none; } }
+  @keyframes flota { 50% { translate:0 -8px; } }
+  .sobre { animation:entra-sobre 1.3s cubic-bezier(.2,.75,.2,1) .3s both, flota 5s ease-in-out 1.8s infinite; transition:transform 2s cubic-bezier(.3,.6,.25,1); }
+  .pista, .pista-musica, #saltar { animation:entra-sobre 1.2s cubic-bezier(.2,.75,.2,1) .8s both; }
+  .abriendo .sobre, .abriendo .pista, .abriendo .pista-musica, .abriendo #saltar { animation:none; }
+  .crece .sobre { transform:translateY(34%) scale(1.5); }
+  .crece .primera { transform:translateY(-64%) scale(1.3); transition:transform 2s cubic-bezier(.3,.6,.25,1) 0s; }
+  .crece #saltar { opacity:0; transition:opacity .4s; }
+  @media (prefers-reduced-motion:reduce) { .sobre, .pista, .pista-musica, #saltar { animation:none !important; } .crece .sobre { transform:none; } }
   .pista { color:#fffaf0; font:500 12px var(--capitales); letter-spacing:3px; text-transform:uppercase; transition:opacity .4s; }
   .abriendo .pista, .abriendo .pista-musica { opacity:0; }
   .pista-musica { margin-top:-14px; color:#fffaf0; font:italic 500 17px var(--serif); letter-spacing:.5px; transition:opacity .4s; }
@@ -1027,7 +1037,7 @@
     barra.inert = false;
     document.body.style.overflow = '';
     window.scrollTo(0, 0);
-    setTimeout(function () { intro.hidden = true; }, sinMovimiento ? 0 : 700);
+    setTimeout(function () { intro.hidden = true; }, sinMovimiento ? 0 : 1700);
   }
   // Pétalos de rosa y destellos dorados que salen de la carta al abrir el sobre.
   function lluvia() {
@@ -1050,7 +1060,8 @@
     if (intro.classList.contains('abriendo')) return;
     intro.classList.add('abriendo');
     if (!sinMovimiento) lluvia();
-    setTimeout(entrar, sinMovimiento ? 0 : 3100);
+    setTimeout(function () { intro.classList.add('crece'); }, sinMovimiento ? 0 : 2600);
+    setTimeout(entrar, sinMovimiento ? 0 : 4300);
   });
   $('saltar').addEventListener('click', entrar);
 
