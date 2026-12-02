@@ -66,6 +66,38 @@
   .contador b { display:block; font:500 30px var(--serif); }
   .contador small { font:500 11px var(--capitales); letter-spacing:1px; text-transform:uppercase; }
   .nota { font-size:15px; line-height:1.4; margin-top:8px; }
+  /* ===== Despedida: vino profundo, anillos dorados que se dibujan y chispas ===== */
+  main .carta.despedida { overflow:hidden; background:radial-gradient(ellipse at 50% 24%,#8c3548 0%,#6b2333 46%,#451520 100%); color:#f6ecd2; box-shadow:inset 0 0 0 1px rgba(236,217,168,.25), 0 3px 0 -1px #7a5d27, 0 26px 40px -18px rgba(35,10,16,.85); }
+  .despedida::before { border-color:#c9a85c; outline-color:rgba(201,168,92,.55); box-shadow:none; }
+  .despedida .contenido { padding-top:44px; padding-bottom:40px; }
+  .aros { display:block; width:min(66%,260px); margin:0 auto; overflow:visible; filter:drop-shadow(0 8px 14px rgba(20,4,8,.5)); }
+  .aro { fill:none; stroke:#e3c77f; stroke-width:5; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 2.6s ease .4s; }
+  .aro.fino { stroke:#fff1cf; stroke-width:1.2; transition-delay:1s; }
+  .aro.a2 { transition-delay:.8s; } .aro.a2.fino { transition-delay:1.4s; }
+  .despedida.visible .aro { stroke-dashoffset:0; }
+  .despedida.visible .aros { animation:giro-suave 9s ease-in-out 3.2s infinite alternate; }
+  @keyframes giro-suave { from { transform:rotate(-3deg) scale(1); } to { transform:rotate(3deg) scale(1.04); } }
+  .brillo-aro { fill:#fff1cf; opacity:0; transform-origin:130px 27px; transition:opacity .6s ease 2.9s; }
+  .despedida.visible .brillo-aro { opacity:1; animation:titila 2.6s ease-in-out 3s infinite; }
+  .para-siempre { margin-top:2px; font:400 clamp(36px,10.5vw,46px)/1.2 var(--caligrafia); color:#ecd9a8; }
+  .te-esperamos { margin-top:22px; font:italic 500 clamp(26px,7.4vw,32px)/1.25 var(--serif); color:#fbf3df; }
+  .firma-final { margin-top:2px; }
+  .despedida .firma.oro { background:linear-gradient(var(--ang),#c9a85c 10%,#f6e7b8 46%,#c9a85c 90%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .despedida .contacto { margin-top:18px; font-size:18px; color:#e9dcc0; }
+  .despedida .contacto a { color:#f6e7b8; text-decoration-color:rgba(201,168,92,.8); text-underline-offset:4px; }
+  /* Igual que la propuesta 6: cada elemento entra desenfocado, el título se escribe letra por letra y hay franja inferior */
+  .animado .carta.despedida .contenido > * { filter:blur(6px); transition:opacity 1s ease, transform 1.1s cubic-bezier(.2,.8,.2,1), filter 1s ease; transition-delay:calc(var(--k,0) * .12s + .2s); }
+  .animado .carta.despedida.visible .contenido > * { filter:none; }
+  .te-esperamos .pal { display:inline-block; white-space:nowrap; }
+  .te-esperamos .l { display:inline-block; opacity:0; transform:translateY(.5em) rotate(8deg); transition:opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i) * 55ms + 1.1s); }
+  .despedida.visible .te-esperamos .l, .ya .te-esperamos .l { opacity:1; transform:none; }
+  .pie-despedida { position:absolute; left:0; right:0; bottom:0; z-index:1; padding:14px 10px; text-align:center; background:rgba(25,6,11,.28); color:#e9d6a6; font:500 11px var(--capitales); letter-spacing:.3em; text-transform:uppercase; }
+  .despedida .contenido { padding-bottom:70px; }
+  @media (prefers-reduced-motion:reduce) { .te-esperamos .l { opacity:1; transform:none; } }
+  .despedida .chispas { position:absolute; inset:0; z-index:0; pointer-events:none; }
+  .chispa { position:absolute; width:7px; height:7px; background:#e9cf8c; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); opacity:0; animation:titila 3.4s ease-in-out infinite; }
+  @keyframes titila { 0%,100% { opacity:0; transform:scale(.3) rotate(0); } 50% { opacity:.95; transform:scale(1.2) rotate(90deg); } }
+  @media (prefers-reduced-motion:reduce) { .aro { stroke-dashoffset:0 !important; } .brillo-aro { opacity:1; } .chispa { animation:none; opacity:.5; } }
   /* Enlaces discretos: texto con subrayado dorado fino, sin recuadros */
   .enlaces-finos { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px 14px; margin:6px 0 0; }
   .enlaces-finos > span { color:#b49a68; }
@@ -512,11 +544,19 @@
     <details><summary>¿Puedo llevar acompañante?</summary><p>Sí, como máximo 1. Escribe su nombre al confirmar.</p></details>
     <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el lunes 14 de diciembre de 2026.</p></details>
     <details><summary>¿Y si necesito cambiar mi respuesta?</summary><p>Escríbenos por WhatsApp.</p></details>
-    <div class="adorno" aria-hidden="true"></div>
-    <p class="frase">Con todo nuestro cariño, te esperamos</p>
-    <p class="relieve"><span class="firma oro">Lucy &amp; Jhon</span></p>
-    <p class="contacto">¿Tienes alguna duda?<br><a href="https://wa.me/51929434733" target="_blank" rel="noopener">WhatsApp: 929 434 733</a></p>
   </div></div></section>
+
+  <section data-s="despedida" class="carta despedida" aria-label="Despedida"><div class="hoja"><div class="contenido">
+    <svg class="aros" viewBox="0 0 260 160" aria-hidden="true">
+      <circle class="aro a1" pathLength="1" cx="100" cy="82" r="52"/><circle class="aro a2" pathLength="1" cx="160" cy="82" r="52"/>
+      <circle class="aro a1 fino" pathLength="1" cx="100" cy="82" r="46"/><circle class="aro a2 fino" pathLength="1" cx="160" cy="82" r="46"/>
+      <path class="brillo-aro" d="M130 18l5 9-5 9-5-9z"/>
+    </svg>
+    <p class="para-siempre">¡Para siempre!</p>
+    <p class="te-esperamos">¡Te esperamos!</p>
+    <p class="firma-final"><span class="firma oro">Lucy &amp; Jhon</span></p>
+    <p class="contacto">¿Tienes alguna duda?<br><a href="https://wa.me/51929434733" target="_blank" rel="noopener">WhatsApp: 929 434 733</a></p>
+  </div></div><p class="pie-despedida" aria-hidden="true">Lucy &amp; Jhon · 19 · 12 · 2026</p></section>
 </main>
 
 <div id="pagina-historia" hidden role="dialog" aria-modal="true" aria-label="Nuestra historia de amor">
@@ -699,6 +739,30 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { listo(true); }, function () { listo(false); });
     else { var a = document.createElement('textarea'); a.value = texto; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); listo(ok); }
   });
+
+  // Chispas doradas en la despedida
+  (function () {
+    var tarjeta = document.querySelector('.despedida');
+    if (!tarjeta || sinMovimiento) return;
+    var capa = document.createElement('div'); capa.className = 'chispas'; capa.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 14; i++) {
+      var c = document.createElement('i'); c.className = 'chispa';
+      c.style.left = (4 + Math.random() * 90).toFixed(1) + '%'; c.style.top = (3 + Math.random() * 92).toFixed(1) + '%';
+      c.style.animationDelay = (Math.random() * 3.4).toFixed(2) + 's'; c.style.animationDuration = (2.6 + Math.random() * 2.4).toFixed(1) + 's';
+      c.style.scale = (.7 + Math.random() * 1.1).toFixed(2); capa.appendChild(c);
+    }
+    tarjeta.insertBefore(capa, tarjeta.firstChild);
+  })();
+  // Título "¡Te esperamos!" letra por letra
+  (function () {
+    var e = document.querySelector('.te-esperamos'); if (!e) return;
+    var t = e.textContent, i = 0; e.setAttribute('aria-label', t); e.textContent = '';
+    t.split(' ').forEach(function (pal, k, arr) {
+      var w = document.createElement('span'); w.className = 'pal'; w.setAttribute('aria-hidden', 'true');
+      pal.split('').forEach(function (c) { var l = document.createElement('span'); l.className = 'l'; l.textContent = c; l.style.setProperty('--i', i++); w.appendChild(l); });
+      e.appendChild(w); if (k < arr.length - 1) e.appendChild(document.createTextNode(' '));
+    });
+  })();
 
   function mostrarYa(id) { var c = $(id); c.classList.add('visible', 'ya'); }
 
