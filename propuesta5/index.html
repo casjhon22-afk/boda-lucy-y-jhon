@@ -507,15 +507,20 @@
       </fieldset>
       <div id="bloque-acompanante">
         <fieldset>
-          <legend>¿Vendrás con acompañante? (máximo 1) *</legend>
+          <legend id="leyenda-acomp">¿Vendrás con acompañante? (máximo 1) *</legend>
           <div class="opciones">
             <label><input type="radio" name="con_acompanante" value="No">Sin acompañante</label>
             <label><input type="radio" name="con_acompanante" value="Sí">Sí, con 1</label>
+            <label id="op-dos" hidden><input type="radio" name="con_acompanante" value="2">Sí, con 2</label>
           </div>
         </fieldset>
         <div id="campo-acompanante" hidden>
           <label class="campo" for="acompanante">Nombre y apellido del acompañante *</label>
           <input type="text" id="acompanante" name="acompanante" maxlength="80">
+        </div>
+        <div id="campo-acompanante2" hidden>
+          <label class="campo" for="acompanante2">Nombre y apellido del segundo acompañante *</label>
+          <input type="text" id="acompanante2" name="acompanante2" maxlength="80">
         </div>
       </div>
       <label class="campo" for="cancion-fiesta">¿Qué canción te gustaría escuchar en la fiesta? (opcional)</label>
@@ -622,10 +627,23 @@
   }
 
   // El acompañante solo se oculta a quien no asistirá.
-  formulario.addEventListener('change', function () {
+  // Excepción discreta: a este invitado se le habilita un segundo acompañante (no se anuncia en ninguna parte).
+  function sinTildes(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function permiteDos() { var n = sinTildes(formulario.nombre.value); return /\bpeter\b/.test(n) && /\bvigo\b/.test(n); }
+  function pintarAcompanantes() {
+    var dos = permiteDos();
+    if (!dos && formulario.con_acompanante.value === '2') {
+      [].forEach.call(formulario.querySelectorAll('input[name="con_acompanante"]'), function (r) { r.checked = false; });
+    }
+    $('op-dos').hidden = !dos;
+    $('leyenda-acomp').textContent = dos ? '¿Vendrás con acompañantes? (máximo 2) *' : '¿Vendrás con acompañante? (máximo 1) *';
+    var v = formulario.con_acompanante.value;
     $('bloque-acompanante').hidden = formulario.asiste.value === 'No' || PASES === 1;
-    $('campo-acompanante').hidden = formulario.con_acompanante.value !== 'Sí';
-  });
+    $('campo-acompanante').hidden = v !== 'Sí' && v !== '2';
+    $('campo-acompanante2').hidden = v !== '2';
+  }
+  formulario.addEventListener('change', pintarAcompanantes);
+  formulario.nombre.addEventListener('input', pintarAcompanantes);
 
   formulario.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -644,6 +662,11 @@
         datos.acompanante = formulario.acompanante.value.trim();
         if (!datos.acompanante) { mostrarError('Escribe el nombre de tu acompañante.'); return; }
       }
+      if (PASES !== 1 && formulario.con_acompanante.value === '2' && permiteDos()) {
+        var a1 = formulario.acompanante.value.trim(), a2 = formulario.acompanante2.value.trim();
+        if (!a1 || !a2) { mostrarError('Escribe el nombre de tus dos acompañantes.'); return; }
+        datos.acompanante = a1 + ' y ' + a2;
+      }
     }
     if (formulario.sitio_web.value) return; // trampa para envíos automáticos
     if (!URL_REGISTRO) { mostrarError('Vista previa: la respuesta NO se guardó.'); return; }
@@ -659,6 +682,10 @@
       .then(function (r) { return r.json(); })
       .then(function (respuesta) {
         // Solo se agradece si la hoja confirma que guardó.
+        if (respuesta && respuesta.repetido) {
+          mostrarError('Este nombre ya tiene una respuesta registrada. ¡Gracias! Si necesitas cambiarla, escríbenos por WhatsApp.');
+          return;
+        }
         if (!respuesta || respuesta.ok !== true) throw new Error('No guardado');
         formulario.hidden = true;
         $('gracias').textContent = datos.asiste === 'Sí'
