@@ -4,10 +4,10 @@ PRODID:-//Boda Lucy y Jhon//ES
 BEGIN:VEVENT
 UID:boda-lucy-jhon-20261219
 DTSTAMP:20261130T000000Z
-SEQUENCE:1
+SEQUENCE:2
 DTSTART:20261219T220000Z
 SUMMARY:Boda de Lucy y Jhon
-LOCATION:Jr. El Capulí 182\, Cajamarca
+LOCATION:Cajamarca (lugar por confirmar)
 DESCRIPTION:Ceremonia y recepción. Vestimenta elegante.
 END:VEVENT
 END:VCALENDAR
