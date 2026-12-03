@@ -171,17 +171,17 @@
   .sobre > span { position:absolute; display:block; }
   .lino { background:linear-gradient(rgba(217,203,178,.78),rgba(217,203,178,.78)), var(--grano); background-color:var(--lino); }
   .fondo { inset:0; filter:brightness(.88); box-shadow:0 28px 40px -16px rgba(20,12,0,.75); }
-  .primera { left:5%; right:5%; top:6%; bottom:6%; z-index:1; background:var(--papel); background-color:var(--marfil); border:1px solid var(--oro); outline:3px double var(--oro); outline-offset:-9px; font:400 44px var(--caligrafia); color:#6f5730; padding-top:9%; text-align:center; box-shadow:0 -4px 12px rgba(50,35,10,.28); transition:transform 1.5s 1.35s cubic-bezier(.25,.75,.3,1); }
+  .primera { left:5%; right:5%; top:6%; bottom:6%; z-index:1; background:var(--papel); background-color:var(--marfil); border:1px solid var(--oro); outline:3px double var(--oro); outline-offset:-9px; font:400 44px var(--caligrafia); color:#6f5730; padding-top:9%; text-align:center; box-shadow:0 -4px 12px rgba(50,35,10,.28); transition:transform 1.8s 1.6s cubic-bezier(.25,.75,.3,1); }
   .primera small { display:block; font:500 10px var(--capitales); letter-spacing:4px; }
   .frente { inset:0; z-index:2; filter:drop-shadow(0 -2px 3px rgba(80,60,25,.3)); }
   .frente i { position:absolute; inset:0; }
   .frente i:nth-child(1) { clip-path:polygon(0 0,50% 56%,0 100%); }
   .frente i:nth-child(2) { clip-path:polygon(100% 0,100% 100%,50% 56%); }
   .frente i:nth-child(3) { clip-path:polygon(0 100%,50% 48%,100% 100%); filter:brightness(1.04); }
-  .solapa { left:0; right:0; top:0; height:66%; z-index:3; transform-origin:top; transform-style:preserve-3d; filter:drop-shadow(0 5px 4px rgba(70,50,20,.35)); transition:transform .95s .45s cubic-bezier(.5,0,.3,1), z-index 0s .98s; }
+  .solapa { left:0; right:0; top:0; height:66%; z-index:3; transform-origin:top; transform-style:preserve-3d; filter:drop-shadow(0 5px 4px rgba(70,50,20,.35)); transition:transform 1.25s .5s cubic-bezier(.5,0,.3,1), z-index 0s 1.12s; }
   .solapa i, .solapa svg { position:absolute; inset:0; width:100%; height:100%; clip-path:polygon(0 0,100% 0,54% 94%,50% 100%,46% 94%); }
   .solapa i { filter:brightness(1.05); }
-  .solapa svg { opacity:0; background:#8d7d63; transition:opacity .01s .92s; }
+  .solapa svg { opacity:0; background:#8d7d63; transition:opacity .01s 1.12s; }
   .sello { left:50%; top:66%; z-index:4; width:118px; height:118px; margin:-59px 0 0 -59px; filter:drop-shadow(3px 7px 5px rgba(45,30,5,.55)); }
   .sello span { position:absolute; inset:0; transition:transform .65s ease-in, opacity .35s .3s; }
   .sello svg { display:block; width:100%; height:100%; }
@@ -195,15 +195,15 @@
   /* Movimiento del sobre de la propuesta 6: flota, la carta sale, y el sobre se acerca mientras la carta crece */
   @keyframes entra-sobre { from { opacity:0; transform:translateY(26px); } to { opacity:1; transform:none; } }
   @keyframes flota { 50% { translate:0 -8px; } }
-  .sobre { animation:entra-sobre 1.3s cubic-bezier(.2,.75,.2,1) .3s both, flota 5s ease-in-out 1.8s 2; transition:transform 2s cubic-bezier(.3,.6,.25,1); }
+  .sobre { animation:entra-sobre 1.3s cubic-bezier(.2,.75,.2,1) .3s both, flota 5s ease-in-out 1.8s 2; transition:transform 3s cubic-bezier(.3,.6,.25,1); }
   .pista, .pista-musica, #saltar { animation:entra-sobre 1.2s cubic-bezier(.2,.75,.2,1) .8s both; }
   .abriendo .sobre, .abriendo .pista, .abriendo .pista-musica, .abriendo #saltar { animation:none; }
   .crece .sobre { transform:translateY(34%) scale(1.5); }
-  #intro.rapido .sobre { transition-duration:1.1s; }
+  #intro.rapido .sobre { transition-duration:1.8s; }
   #intro.rapido .solapa { transition:transform .7s .1s cubic-bezier(.5,0,.3,1), z-index 0s .75s; }
   #intro.rapido .primera { transition:transform .9s .6s cubic-bezier(.25,.75,.3,1); }
-  #intro.rapido.crece .primera { transition-duration:1.1s; transition-delay:0s; }
-  .crece .primera { transform:translateY(-64%) scale(1.3); transition:transform 2s cubic-bezier(.3,.6,.25,1) 0s; }
+  #intro.rapido.crece .primera { transition-duration:1.8s; transition-delay:0s; }
+  .crece .primera { transform:translateY(-64%) scale(1.3); transition:transform 3s cubic-bezier(.3,.6,.25,1) 0s; }
   .crece #saltar { opacity:0; transition:opacity .4s; }
   .programa { list-style:none; margin:14px auto 4px; padding:0 0 0 22px; max-width:290px; text-align:left; position:relative; }
   .programa::before { content:''; position:absolute; left:6px; top:12px; bottom:14px; width:1px; background:linear-gradient(var(--oro),rgba(180,154,104,.25)); }
@@ -1269,8 +1269,11 @@
     try { repetido = localStorage.getItem('ljVisto') === '1'; localStorage.setItem('ljVisto', '1'); } catch (x) {}
     if (repetido) intro.classList.add('rapido');
     if (!sinMovimiento) lluvia();
-    setTimeout(function () { intro.classList.add('crece'); }, sinMovimiento ? 0 : (repetido ? 1500 : 2500));
-    setTimeout(entrar, sinMovimiento ? 0 : (repetido ? 2300 : 4000));
+    // Con enlace personalizado la carta se queda quieta más tiempo para poder leer el nombre antes del acercamiento.
+    var personal = !!new URLSearchParams(location.search).get('para');
+    var espera = repetido ? (personal ? 3600 : 2400) : (personal ? 6400 : 4300);
+    setTimeout(function () { intro.classList.add('crece'); }, sinMovimiento ? 0 : espera);
+    setTimeout(entrar, sinMovimiento ? 0 : espera + (repetido ? 1900 : 2800));
   });
   $('saltar').addEventListener('click', entrar);
 
