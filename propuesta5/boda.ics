@@ -4,8 +4,9 @@ PRODID:-//Boda Lucy y Jhon//ES
 BEGIN:VEVENT
 UID:boda-lucy-jhon-20261219
 DTSTAMP:20261130T000000Z
-SEQUENCE:2
+SEQUENCE:3
 DTSTART:20261219T220000Z
+DTEND:20261220T040000Z
 SUMMARY:Boda de Lucy y Jhon
 LOCATION:Cajamarca (lugar por confirmar)
 DESCRIPTION:Ceremonia y recepción. Vestimenta elegante.

@@ -53,7 +53,7 @@
   .tarjeta.elegido { border-color:var(--oro-osc); box-shadow:0 0 0 2px var(--oro), 0 10px 22px -12px rgba(70,50,10,.6); transform:translateY(-2px); }
   .tarjeta.elegido .elegir { background:var(--oro-osc); border-color:var(--oro-osc); color:#fff; }
   .tarjeta.reservado { background:#f0eadc; }
-  .tarjeta.reservado > :not(.cinta) { opacity:.5; }
+  .tarjeta.reservado > :not(.cinta) { opacity:.78; }
   .cinta { position:absolute; top:14px; right:-6px; z-index:2; padding:5px 12px; background:var(--vino); color:#fff; font:600 10px var(--capitales); letter-spacing:2px; text-transform:uppercase; box-shadow:0 3px 6px rgba(0,0,0,.25); }
   .vacio { grid-column:1/-1; padding:30px; text-align:center; color:var(--suave); }
   .panel { max-width:720px; margin:0 auto; padding:22px 22px; border:1px solid var(--lino); background:var(--marfil); text-align:center; }
@@ -306,6 +306,14 @@
   });
   $('vaciar').addEventListener('click', function () { elegidos = []; pintar(); });
 
+  // Envío con tiempo máximo: si Google no responde, se corta y se avisa (en vez de quedar cargando para siempre).
+  function postJSON(cuerpo, ms) {
+    var control = window.AbortController ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (control) control.abort(); }, ms);
+    return fetch(URL_REGISTRO, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo), signal: control ? control.signal : undefined })
+      .then(function (r) { clearTimeout(reloj); return r.json(); }, function (e) { clearTimeout(reloj); throw e; });
+  }
+
   // ----- Modo administrador (solo con ?admin=1 y la clave de los novios) -----
   function llamarAdmin(accion, codigos) {
     if (PREVIEW) {
@@ -319,8 +327,7 @@
         ok({ ok: true, reservados: reservados.slice(), novios: admin.novios.slice() });
       });
     }
-    return fetch(URL_REGISTRO, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ tipo: 'admin', clave: admin.clave, accion: accion, codigos: codigos || [] }) }).then(function (r) { return r.json(); });
+    return postJSON({ tipo: 'admin', clave: admin.clave, accion: accion, codigos: codigos || [] }, 45000);
   }
   function aplicarEstado(d) {
     if (!d || !d.ok) throw new Error('sin datos');
@@ -334,8 +341,11 @@
     $('admin-form').addEventListener('submit', function (e) {
       e.preventDefault();
       admin.clave = $('admin-clave').value;
-      $('admin-msg').className = 'msg'; $('admin-msg').textContent = 'Entrando…';
+      if (!admin.clave) { $('admin-msg').className = 'msg error'; $('admin-msg').textContent = 'Escribe la clave.'; return; }
+      var entrar = $('admin-form').querySelector('button'); entrar.disabled = true;
+      $('admin-msg').className = 'msg'; $('admin-msg').textContent = 'Entrando… Google puede tardar hasta 30 segundos.';
       llamarAdmin('estado').then(function (d) {
+        entrar.disabled = false;
         if (d && d.ok) {
           admin.activo = true; elegidos = [];
           $('admin-form').hidden = true; $('admin-acciones').hidden = false; $('admin-msg').textContent = '';
@@ -346,13 +356,13 @@
           $('admin-msg').className = 'msg error';
           $('admin-msg').textContent = d && d.bloqueado ? 'Demasiados intentos. Espera 10 minutos.' : 'Clave incorrecta.';
         }
-      }).catch(function () { admin.clave = ''; $('admin-msg').className = 'msg error'; $('admin-msg').textContent = 'No pudimos conectar. Inténtalo otra vez.'; });
+      }).catch(function () { entrar.disabled = false; admin.clave = ''; $('admin-msg').className = 'msg error'; $('admin-msg').textContent = 'Google tardó demasiado o no hay conexión. Inténtalo otra vez.'; });
     });
     $('admin-salir').addEventListener('click', function () { location.href = location.pathname; });
     $('lista').addEventListener('click', function (e) {
       var b = e.target.closest('[data-adm]'); if (!b || !admin.activo) return;
       b.disabled = true;
-      llamarAdmin(b.getAttribute('data-adm'), [b.getAttribute('data-id')]).then(aplicarEstado)
+      llamarAdmin(b.getAttribute('data-adm'), [b.getAttribute('data-id')]).then(function (d) { $('admin-msg').textContent = ''; aplicarEstado(d); })
         .catch(function () { b.disabled = false; $('admin-msg').className = 'msg error'; $('admin-msg').textContent = 'No se pudo guardar el cambio. Inténtalo otra vez.'; });
     });
   }
@@ -376,7 +386,9 @@
     e.preventDefault();
     var nombre = $('nombre').value.trim(), tel = $('telefono').value.trim();
     if (nombre.length < 3) { error('Escribe tu nombre y apellido.'); $('nombre').focus(); return; }
-    if (!/^[+\d][\d\s\-()]{6,24}$/.test(tel)) { error('Escribe un WhatsApp válido, solo números.'); $('telefono').focus(); return; }
+    var digitos = tel.replace(/\D/g, '').length;
+    if (!/^[+\d][\d\s\-()]{6,24}$/.test(tel) || digitos < 7 || digitos > 15) { error('Escribe un WhatsApp válido, solo números.'); $('telefono').focus(); return; }
+    if (!elegidos.length) { error('Ya no tienes regalos elegidos. Cierra esta ventana y elige uno.'); return; }
     var boton = $('enviar'); boton.disabled = true; boton.textContent = 'Reservando…';
     var ids = elegidos.slice();
 
@@ -389,8 +401,7 @@
 
     var envio = PREVIEW
       ? new Promise(function (ok) { setTimeout(function () { ok({ ok: true, reservados: ids }); }, 600); })
-      : fetch(URL_REGISTRO, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ tipo: 'regalo', nombre: nombre, whatsapp: tel, regalos: ids }) }).then(function (r) { return r.json(); });
+      : postJSON({ tipo: 'regalo', nombre: nombre, whatsapp: tel, regalos: ids }, 40000);
 
     envio.then(function (d) {
       if (d && d.ok) {
@@ -411,7 +422,7 @@
         reservados = reservados.concat(d.tomados);
         elegidos = elegidos.filter(function (id) { return d.tomados.indexOf(id) < 0; });
         pintar();
-        error('Otra persona acaba de reservar: ' + perdidos.join(', ') + '. No se guardó ninguna reserva; revisa tu selección y vuelve a confirmar.');
+        error('Alguno de tus regalos ya figura como reservado: ' + perdidos.join(', ') + '. Si fue por un intento anterior tuyo, ya está guardado; si fue otra persona, no se guardó ninguno de los tuyos. Revisa tu selección y vuelve a confirmar.');
         $('resumen').innerHTML = elegidos.map(function (id) { return '<li>' + esc(porId(id).nombre) + '</li>'; }).join('');
         if (!elegidos.length) setTimeout(cerrar, 4000);
       } else {
@@ -420,7 +431,7 @@
       }
     }).catch(function () {
       cerrarVentana();
-      error('No pudimos guardar la reserva. Revisa tu conexión e inténtalo otra vez.');
+      error('Google tardó demasiado o se cortó la conexión. Puede que tu reserva sí se haya guardado: recarga la lista antes de intentarlo otra vez, o escríbenos por WhatsApp.');
     }).then(function () { boton.disabled = false; boton.textContent = 'Confirmar reserva'; });
   });
 
