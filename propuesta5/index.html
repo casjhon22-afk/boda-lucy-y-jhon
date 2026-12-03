@@ -637,7 +637,7 @@
   // El acompañante solo se oculta a quien no asistirá.
   // Excepción discreta: a este invitado se le habilita un segundo acompañante (no se anuncia en ninguna parte).
   function sinTildes(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-  function permiteDos() { var n = sinTildes(formulario.nombre.value); return /\bpeter\b/.test(n) && /\bvigo\b/.test(n); }
+  function permiteDos() { var n = sinTildes(formulario.nombre.value); return PASES >= 3 || (/\bpeter\b/.test(n) && /\bvigo\b/.test(n)); }
   function pintarAcompanantes() {
     var dos = permiteDos();
     if (!dos && formulario.con_acompanante.value === '2') {
@@ -727,7 +727,7 @@
   // ===== Invitación personalizada: ?para=Familia%20Pérez&pases=2 =====
   (function () {
     var q = new URLSearchParams(location.search);
-    var para = (q.get('para') || '').trim().slice(0, 60), pases = parseInt(q.get('pases'), 10);
+    var para = (q.get('para') || '').trim().slice(0, 40), pases = parseInt(q.get('pases'), 10);
     if (para) {
       $('para-sobre').textContent = 'Para ' + para; $('para-sobre').classList.add('personal');
       if (formulario && !formulario.nombre.value) formulario.nombre.value = para;
@@ -1271,9 +1271,9 @@
     if (!sinMovimiento) lluvia();
     // Con enlace personalizado la carta se queda quieta más tiempo para poder leer el nombre antes del acercamiento.
     var personal = !!new URLSearchParams(location.search).get('para');
-    var espera = repetido ? (personal ? 3600 : 2400) : (personal ? 6400 : 4300);
-    setTimeout(function () { intro.classList.add('crece'); }, sinMovimiento ? 0 : espera);
-    setTimeout(entrar, sinMovimiento ? 0 : espera + (repetido ? 1900 : 2800));
+    var espera = repetido ? (personal ? 4500 : 2400) : (personal ? 6400 : 4300);
+    setTimeout(function () { intro.classList.add('crece'); }, sinMovimiento ? (personal ? 1500 : 0) : espera);
+    setTimeout(entrar, sinMovimiento ? (personal ? 1500 : 0) : espera + (repetido ? 1900 : 2800));
   });
   $('saltar').addEventListener('click', entrar);
 

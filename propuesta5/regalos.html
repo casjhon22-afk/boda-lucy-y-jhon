@@ -298,7 +298,7 @@
   });
   $('buscar').addEventListener('input', pintar);
   $('lista').addEventListener('click', function (e) {
-    var b = e.target.closest('.elegir[data-id]'); if (!b) return;
+    var b = e.target.closest('.elegir[data-id]:not([data-adm])'); if (!b || admin.activo) return;
     var id = b.getAttribute('data-id'), i = elegidos.indexOf(id);
     if (i >= 0) elegidos.splice(i, 1); else elegidos.push(id);
     pintar();
@@ -332,6 +332,7 @@
   function aplicarEstado(d) {
     if (!d || !d.ok) throw new Error('sin datos');
     reservados = d.reservados || [];
+    elegidos = [];
     admin.novios = d.novios || [];
     $('admin-resumen').textContent = admin.novios.length + (admin.novios.length === 1 ? ' regalo separado por ustedes' : ' regalos separados por ustedes');
     pintar();
