@@ -75,7 +75,7 @@
   dialog h2::after { display:none; }
   .lista-elegida { margin:10px 0 14px; padding-left:20px; font-size:17px; }
   label { display:block; margin:12px 0 4px; font:600 12px var(--capitales); letter-spacing:1.5px; text-transform:uppercase; }
-  input[type=text], input[type=tel] { width:100%; min-height:48px; padding:10px 12px; border:1px solid #bba983; border-radius:2px; background:#fffefb; font:500 19px var(--serif); color:var(--tinta); }
+  input[type=text], input[type=tel], input[type=password] { width:100%; min-height:48px; padding:10px 12px; border:1px solid #bba983; border-radius:2px; background:#fffefb; font:500 19px var(--serif); color:var(--tinta); }
   .fila-btn { display:flex; gap:10px; margin-top:18px; }
   .fila-btn .btn { flex:1; }
   .msg { min-height:22px; margin-top:12px; font-size:17px; }
@@ -84,6 +84,13 @@
   .exito .firma { font:400 44px/1.2 var(--caligrafia); color:#8b6d2c; margin-bottom:6px; }
   .exito .btn { margin-top:14px; width:100%; }
   .vista-previa { margin:0 auto 14px; max-width:700px; padding:8px 12px; background:#fff4cf; border:1px dashed #b49a68; text-align:center; font-size:16px; }
+  .admin { max-width:700px; margin:0 auto 16px; padding:14px 16px; border:1px solid var(--oro-osc); background:#fff8e6; text-align:center; }
+  .admin-t { font:600 12px var(--capitales); letter-spacing:3px; text-transform:uppercase; color:var(--oro-osc); }
+  .admin-fila { display:flex; gap:8px; margin-top:8px; }
+  .admin-fila input { flex:1; }
+  .admin-acciones { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:8px; font-size:17px; }
+  .admin-on .tarjeta.reservado > .acciones { opacity:1; }
+  .admin-on .tarjeta.reservado > .cinta { opacity:1; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -97,6 +104,18 @@
 </header>
 
 <main>
+  <div class="admin" id="admin" hidden>
+    <p class="admin-t">Modo administrador</p>
+    <form id="admin-form" class="admin-fila" novalidate>
+      <input type="password" id="admin-clave" placeholder="Clave" autocomplete="off" aria-label="Clave de administrador">
+      <button class="btn oscuro" type="submit">Entrar</button>
+    </form>
+    <p class="msg" id="admin-msg" role="status"></p>
+    <div class="admin-acciones" id="admin-acciones" hidden>
+      <span id="admin-resumen"></span>
+      <button type="button" class="btn" id="admin-salir">Salir</button>
+    </div>
+  </div>
   <div class="vista-previa" id="vista-previa" hidden>Vista previa: las reservas no se guardan.</div>
   <p class="aviso">Precios y enlaces revisados el 2 de diciembre de 2026 en cada tienda. Pueden cambiar: confirma stock, medidas, precio final y envío a Cajamarca antes de comprar.</p>
 
@@ -188,6 +207,8 @@
   var elegidos = [];      // ids que esta persona tiene seleccionados
   var reservados = [];    // ids ya reservados por alguien
   var categoria = 'Todos';
+  var ADMIN = /[?&]admin=1/.test(location.search);
+  var admin = { activo: false, clave: '', novios: [] };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -208,7 +229,20 @@
     $('lista').innerHTML = total ? html : '<div class="rejilla"><p class="vacio">No encontramos ese regalo. Prueba con otra palabra.</p></div>';
     barra();
   }
+  function tarjetaAdmin(r) {
+    var tomado = reservados.indexOf(r.id) >= 0, novio = admin.novios.indexOf(r.id) >= 0;
+    return '<article class="tarjeta' + (tomado ? ' reservado' : '') + '">' +
+      (tomado ? '<span class="cinta">' + (novio ? 'Separado por ustedes' : 'Reservado') + '</span>' : '') +
+      '<div class="emoji" aria-hidden="true">' + r.emoji + '</div><p class="tienda">' + esc(r.tienda) + '</p>' +
+      '<h3>' + esc(r.nombre) + '</h3><p class="precio">' + esc(r.precio) + '</p>' +
+      '<div class="acciones">' +
+        (novio ? '<button class="btn oscuro elegir" type="button" data-adm="liberar" data-id="' + r.id + '">Liberar</button>'
+               : tomado ? '<button class="btn elegir" type="button" disabled>Reservado por un invitado</button>'
+                        : '<button class="btn oscuro elegir" type="button" data-adm="bloquear" data-id="' + r.id + '">Separar</button>') +
+      '</div></article>';
+  }
   function tarjeta(r) {
+    if (admin.activo) return tarjetaAdmin(r);
     var tomado = reservados.indexOf(r.id) >= 0, sel = elegidos.indexOf(r.id) >= 0;
     return '<article class="tarjeta' + (tomado ? ' reservado' : '') + (sel ? ' elegido' : '') + '">' +
       (tomado ? '<span class="cinta">Reservado</span>' : '') +
@@ -228,6 +262,7 @@
 
   // ----- Disponibilidad -----
   function cargarReservados() {
+    if (admin.activo) return llamarAdmin('estado').then(aplicarEstado).catch(function () {});
     if (PREVIEW) { reservados = ['R03', 'R10']; $('estado-carga').textContent = ''; pintar(); return Promise.resolve(); }
     var control = new AbortController();
     var corte = setTimeout(function () { control.abort(); }, 15000);
@@ -264,6 +299,57 @@
     var nuevo = document.querySelector('.elegir[data-id="' + id + '"]'); if (nuevo) nuevo.focus({ preventScroll: true });
   });
   $('vaciar').addEventListener('click', function () { elegidos = []; pintar(); });
+
+  // ----- Modo administrador (solo con ?admin=1 y la clave de los novios) -----
+  function llamarAdmin(accion, codigos) {
+    if (PREVIEW) {
+      return new Promise(function (ok) {
+        if (admin.clave !== 'prueba') return ok({ ok: false, clave: false });
+        (codigos || []).forEach(function (c) {
+          var i = reservados.indexOf(c), n = admin.novios.indexOf(c);
+          if (accion === 'bloquear' && i < 0) { reservados.push(c); admin.novios.push(c); }
+          if (accion === 'liberar' && n >= 0) { admin.novios.splice(n, 1); reservados.splice(reservados.indexOf(c), 1); }
+        });
+        ok({ ok: true, reservados: reservados.slice(), novios: admin.novios.slice() });
+      });
+    }
+    return fetch(URL_REGISTRO, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ tipo: 'admin', clave: admin.clave, accion: accion, codigos: codigos || [] }) }).then(function (r) { return r.json(); });
+  }
+  function aplicarEstado(d) {
+    if (!d || !d.ok) throw new Error('sin datos');
+    reservados = d.reservados || [];
+    admin.novios = d.novios || [];
+    $('admin-resumen').textContent = admin.novios.length + (admin.novios.length === 1 ? ' regalo separado por ustedes' : ' regalos separados por ustedes');
+    pintar();
+  }
+  if (ADMIN) {
+    $('admin').hidden = false;
+    $('admin-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      admin.clave = $('admin-clave').value;
+      $('admin-msg').className = 'msg'; $('admin-msg').textContent = 'Entrando…';
+      llamarAdmin('estado').then(function (d) {
+        if (d && d.ok) {
+          admin.activo = true; elegidos = [];
+          $('admin-form').hidden = true; $('admin-acciones').hidden = false; $('admin-msg').textContent = '';
+          document.body.classList.add('admin-on');
+          aplicarEstado(d);
+        } else {
+          admin.clave = '';
+          $('admin-msg').className = 'msg error';
+          $('admin-msg').textContent = d && d.bloqueado ? 'Demasiados intentos. Espera 10 minutos.' : 'Clave incorrecta.';
+        }
+      }).catch(function () { admin.clave = ''; $('admin-msg').className = 'msg error'; $('admin-msg').textContent = 'No pudimos conectar. Inténtalo otra vez.'; });
+    });
+    $('admin-salir').addEventListener('click', function () { location.href = location.pathname; });
+    $('lista').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-adm]'); if (!b || !admin.activo) return;
+      b.disabled = true;
+      llamarAdmin(b.getAttribute('data-adm'), [b.getAttribute('data-id')]).then(aplicarEstado)
+        .catch(function () { b.disabled = false; $('admin-msg').className = 'msg error'; $('admin-msg').textContent = 'No se pudo guardar el cambio. Inténtalo otra vez.'; });
+    });
+  }
 
   var dialogo = $('dialogo');
   function mostrarPaso(paso) { $('paso-datos').hidden = paso !== 'datos'; $('paso-exito').hidden = paso !== 'exito'; }
